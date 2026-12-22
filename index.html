@@ -3,24 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIPSI QUEST: 6 Pintu Menuju Wisuda 🎓</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <title>SKRIPSI QUEST: 6 Pintu Menuju Wisuda</title>
   <style>
     /* =========================================================================
-       1. VARIABEL & RESET DASAR
+       1. RESET & VARIABLES
        ========================================================================= */
     :root {
-      --bg-outer: #0f172a;
-      --panel-bg: #1e293b;
-      --panel-border: #334155;
-      --text-light: #f8fafc;
+      --bg-outer: #0b1120;
+      --shell-bg: #131c31;
+      --shell-border: #26334d;
+      --hud-bg: #0f172a;
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --gold: #fbbf24;
-      --primary: #3b82f6;
-      --success: #22c55e;
-      --danger: #ef4444;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
     }
 
     * {
@@ -28,14 +26,18 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
-      color: var(--text-light);
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -44,50 +46,55 @@
       overflow-x: hidden;
     }
 
+    /* Guarantee hidden overlays never block clicks */
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
     /* =========================================================================
-       2. KONTAINER UTAMA GAME
+       2. OUTER GAME SHELL
        ========================================================================= */
     .game-shell {
       width: 100%;
-      max-width: 980px;
-      background: var(--panel-bg);
-      border: 2px solid var(--panel-border);
+      max-width: 990px;
+      background: var(--shell-bg);
+      border: 2px solid var(--shell-border);
       border-radius: 18px;
       padding: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
     /* =========================================================================
-       3. HUD ATAS (NYAWA, KUNCI, TIMER & IPK, LEVEL, TOMBOL)
+       3. COMPACT TOP HUD BAR
        ========================================================================= */
-    .hud {
+    .hud-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: #0f172a;
-      border: 1.5px solid #334155;
+      gap: 8px 12px;
+      background: var(--hud-bg);
+      border: 1.5px solid #26334d;
       border-radius: 12px;
-      padding: 8px 14px;
+      padding: 8px 12px;
     }
 
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    /* Healthbar 3 Nyawa */
     .hp-widget {
       display: flex;
       flex-direction: column;
       gap: 3px;
-      min-width: 120px;
+      min-width: 112px;
     }
 
     .hp-top {
@@ -99,8 +106,8 @@
     }
 
     .hearts {
-      letter-spacing: 2px;
-      font-size: 0.95rem;
+      letter-spacing: 1px;
+      font-size: 0.92rem;
     }
 
     .hp-track {
@@ -114,33 +121,32 @@
     .hp-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ef4444, #f87171);
+      background: linear-gradient(90deg, #dc2626, #f87171);
       border-radius: 999px;
-      transition: width 0.25s ease, background 0.25s ease;
+      transition: width 0.2s ease;
     }
 
-    /* Kunci Skripsi */
     .keys-widget {
       display: flex;
       align-items: center;
       gap: 6px;
       background: #1e293b;
-      padding: 5px 10px;
-      border-radius: 10px;
       border: 1px solid #334155;
-      font-size: 0.82rem;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
       font-weight: 700;
     }
 
     .key-slots {
       display: flex;
-      gap: 3px;
+      gap: 2px;
     }
 
     .key-dot {
-      font-size: 0.95rem;
-      filter: grayscale(1) opacity(0.35);
-      transition: transform 0.25s, filter 0.25s;
+      font-size: 0.92rem;
+      filter: grayscale(1) opacity(0.32);
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
 
     .key-dot.collected {
@@ -148,56 +154,53 @@
       transform: scale(1.1);
     }
 
-    /* Nama Ruangan / Level */
-    .room-badge {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.98rem;
-      font-weight: 600;
+    .level-pill {
+      font-size: 0.86rem;
+      font-weight: 700;
       color: #fde68a;
-      background: rgba(251, 191, 36, 0.12);
+      background: rgba(251, 191, 36, 0.14);
       border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 4px 12px;
       border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
     }
 
-    /* Timer & Proyeksi IPK */
     .timer-widget {
       display: flex;
       align-items: center;
       gap: 8px;
       background: #1e293b;
-      padding: 5px 10px;
-      border-radius: 10px;
       border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 4px 10px;
     }
 
     .timer-text {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
       font-weight: 700;
       color: #38bdf8;
     }
 
-    .ipk-pill {
+    .ipk-badge {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 6px;
       background: #16a34a;
       color: #ffffff;
     }
 
-    /* Tombol Aksi HUD */
     .hud-btn {
       background: #1e293b;
       color: #f8fafc;
       border: 1.5px solid #475569;
       border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .hud-btn:hover {
@@ -205,7 +208,7 @@
     }
 
     .hud-btn:active {
-      transform: translateY(2px);
+      transform: translateY(1px);
     }
 
     .hud-btn.muted {
@@ -214,39 +217,36 @@
     }
 
     /* =========================================================================
-       4. AREA KANVAS 16:9 & OVERLAY
+       4. CANVAS STAGE & OVERLAYS
        ========================================================================= */
     .stage-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #0f172a;
+      border: 2px solid #26334d;
       border-radius: 12px;
       overflow: hidden;
-      border: 2px solid #334155;
     }
 
-    canvas {
+    #game-canvas {
       display: block;
       width: 100%;
       height: 100%;
+      position: relative;
+      z-index: 1;
     }
 
-    /* Overlay Modal */
     .overlay {
       position: absolute;
       inset: 0;
       background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 20;
-    }
-
-    .overlay.hidden {
-      display: none;
+      padding: 14px;
+      z-index: 30;
     }
 
     .modal {
@@ -257,32 +257,32 @@
       max-height: 94%;
       overflow-y: auto;
       border-radius: 18px;
-      padding: 22px 24px;
+      padding: 20px 22px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+      position: relative;
+      z-index: 35;
     }
 
-    @keyframes popIn {
-      from { transform: scale(0.88); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .modal h1, .modal h2 {
-      font-family: 'Fredoka', sans-serif;
+    .modal h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
       color: #1d4ed8;
       margin-bottom: 6px;
-      line-height: 1.2;
     }
 
-    .modal h1 { font-size: 1.75rem; }
-    .modal h2 { font-size: 1.5rem; }
+    .modal h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
 
     .modal p.desc {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #475569;
-      margin-bottom: 14px;
       line-height: 1.45;
+      margin-bottom: 14px;
     }
 
     .info-grid {
@@ -298,7 +298,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: #334155;
     }
 
@@ -315,6 +315,59 @@
       gap: 3px;
     }
 
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      position: relative;
+      z-index: 50;
+      border: none;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 11px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e3a8a;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e3a8a;
+    }
+
+    .btn-secondary {
+      border: 1.5px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
     .transcript-box {
       background: #fffbeb;
       border: 2px solid #f59e0b;
@@ -324,19 +377,19 @@
     }
 
     .ipk-big {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 2.3rem;
+      font-size: 2.2rem;
+      font-weight: 900;
       color: #b45309;
       line-height: 1.1;
     }
 
-    .predikat-badge {
+    .predikat-pill {
       display: inline-block;
-      margin-top: 4px;
-      background: #f59e0b;
+      margin-top: 6px;
+      background: #16a34a;
       color: #ffffff;
-      font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
+      font-weight: 800;
       padding: 4px 12px;
       border-radius: 999px;
     }
@@ -347,52 +400,14 @@
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px dashed #fcd34d;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #78350f;
-    }
-
-    .btn-row {
-      display: flex;
       gap: 10px;
-      justify-content: center;
       flex-wrap: wrap;
     }
 
-    .btn-main {
-      border: none;
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      color: #ffffff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      padding: 11px 24px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #1e3a8a;
-      transition: transform 0.1s;
-    }
-
-    .btn-main:hover { filter: brightness(1.06); }
-    .btn-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e3a8a; }
-
-    .btn-sub {
-      border: 1.5px solid #cbd5e1;
-      background: #f1f5f9;
-      color: #1e293b;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.96rem;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #cbd5e1;
-      transition: transform 0.1s;
-    }
-
-    .btn-sub:active { transform: translateY(2px); box-shadow: none; }
-
     /* =========================================================================
-       5. KONTROL BAWAH (MOBILE TOUCH + INFO KEYBOARD)
+       5. ON-SCREEN CONTROLS FOOTER
        ========================================================================= */
     .controls-footer {
       display: flex;
@@ -402,70 +417,76 @@
       flex-wrap: wrap;
     }
 
-    .touch-pad {
+    .pad-group {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
     }
 
-    .t-btn {
-      min-width: 54px;
+    .ctrl-btn {
+      min-width: 56px;
       height: 44px;
       padding: 0 14px;
-      border: 1.5px solid #475569;
-      border-radius: 10px;
       background: #0f172a;
       color: #f8fafc;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 3px 0 #334155;
-      transition: transform 0.08s, background 0.1s;
+      box-shadow: 0 3px 0 #1e293b;
+      touch-action: none;
+      transition: background 0.08s ease, transform 0.08s ease;
     }
 
-    .t-btn:active, .t-btn.active {
-      transform: translateY(2px);
-      box-shadow: none;
+    .ctrl-btn:active,
+    .ctrl-btn.active {
       background: #2563eb;
       border-color: #60a5fa;
+      transform: translateY(2px);
+      box-shadow: none;
     }
 
     .hint-text {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
+      text-align: center;
     }
 
-    @media (max-width: 640px) {
-      .info-grid { grid-template-columns: 1fr; }
-      .hint-text { display: none; }
-      .controls-footer { justify-content: space-between; }
+    @media (max-width: 680px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .hint-text {
+        display: none;
+      }
+      .modal {
+        padding: 16px;
+      }
+      .modal h1 {
+        font-size: 1.45rem;
+      }
     }
   </style>
 </head>
 <body>
-
   <main class="game-shell">
-    <!-- =====================================
-         HUD ATAS
-         ===================================== -->
-    <header class="hud">
+    <!-- TOP HUD BAR -->
+    <header class="hud-bar">
       <div class="hud-group">
-        <!-- Nyawa 3/3 -->
         <div class="hp-widget">
           <div class="hp-top">
-            <span class="hearts" id="hudHearts">❤️❤️❤️</span>
-            <span id="hudHpText">3/3</span>
+            <span class="hearts" id="hud-hearts">❤️❤️❤️</span>
+            <span id="hud-hp-text">3/3</span>
           </div>
           <div class="hp-track">
-            <div class="hp-fill" id="hudHpBar"></div>
+            <div class="hp-fill" id="hud-hp-fill"></div>
           </div>
         </div>
 
-        <!-- Kunci 0/5 -->
         <div class="keys-widget" title="Kunci Skripsi Terkumpul">
-          <span>Kunci: <strong id="hudKeyCount">0/5</strong></span>
-          <div class="key-slots" id="hudKeySlots">
+          <span>Kunci: <strong id="hud-key-count">0/5</strong></span>
+          <div class="key-slots" id="hud-key-slots">
             <span class="key-dot">🔑</span>
             <span class="key-dot">🔑</span>
             <span class="key-dot">🔑</span>
@@ -475,1780 +496,1881 @@
         </div>
       </div>
 
-      <!-- Nama Ruangan -->
-      <div class="room-badge" id="hudRoomName">🏛️ LOBI KAMPUS</div>
+      <div class="level-pill" id="hud-level-pill">🏛️ Lobi Kampus</div>
 
-      <!-- Timer, IPK & Aksi -->
       <div class="hud-group">
         <div class="timer-widget">
-          <span class="timer-text" id="hudTimer">00:00.0</span>
-          <span class="ipk-pill" id="hudIpk">IPK 4.00</span>
+          <span class="timer-text" id="hud-timer">00:00.0</span>
+          <span class="ipk-badge" id="hud-ipk">IPK 4.00</span>
         </div>
-        <button class="hud-btn" id="btnMusic" title="Musik ON/OFF">🔊 Musik</button>
-        <button class="hud-btn" id="btnPause" title="Jeda [P / Esc]">⏸️</button>
+        <button class="hud-btn" id="btn-music" type="button" title="Musik ON/OFF">🔊 Musik</button>
+        <button class="hud-btn" id="btn-pause" type="button" title="Jeda [P / Esc]">⏸️</button>
       </div>
     </header>
 
-    <!-- =====================================
-         KANVAS 16:9 + OVERLAY
-         ===================================== -->
+    <!-- CANVAS STAGE + OVERLAYS -->
     <section class="stage-wrap">
-      <canvas id="gameCanvas" width="960" height="540"></canvas>
+      <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <!-- 1. TITLE SCREEN -->
-      <div class="overlay" id="titleOverlay">
+      <!-- TITLE SCREEN -->
+      <div class="overlay" id="title-overlay">
         <div class="modal">
           <h1>🎓 SKRIPSI QUEST</h1>
           <p class="desc">
-            <strong>6 Pintu Menuju Wisuda!</strong><br>
-            Taklukkan 5 pintu skripsi di Lobi Kampus, ambil <strong>Kunci Emas</strong> di setiap level, lalu buka <strong>Pintu Wisuda</strong> secepat mungkin untuk meraih IPK 4.00!
+            <strong>6 Pintu Menuju Wisuda!</strong><br />
+            Jelajahi Lobi Kampus, taklukkan 5 pintu skripsi untuk mengumpulkan <strong>5 Kunci Emas</strong>, lalu buka <strong>Pintu Wisuda</strong> secepat mungkin untuk meraih IPK 4.00!
           </p>
 
           <div class="info-grid">
             <div class="info-card">
               <h4>🎮 Kontrol</h4>
               <ul>
-                <li><strong>A / D</strong> atau <strong>⬅️ / ➡️</strong> : Jalan</li>
-                <li><strong>W / ⬆️ / Spasi</strong> : Lompat</li>
-                <li><strong>W / ⬆️ / E / Enter</strong> : Masuk Pintu</li>
-                <li><strong>R</strong> : Ulangi Level</li>
+                <li><strong>A / D</strong> atau <strong>← / →</strong> : Gerak</li>
+                <li><strong>Spasi / W / ↑</strong> : Lompat</li>
+                <li><strong>E / W / ↑</strong> : Masuk Pintu</li>
+                <li><strong>P / Esc</strong> : Jeda</li>
               </ul>
             </div>
             <div class="info-card">
               <h4>🏆 Target Timer IPK</h4>
               <ul>
-                <li>≤ 2:30 → <strong>IPK 4.00</strong> (Summa Cum Laude)</li>
-                <li>≤ 3:30 → <strong>IPK 3.75</strong> (Cum Laude)</li>
-                <li>≤ 5:00 → <strong>IPK 3.50</strong> (Sangat Memuaskan)</li>
-                <li>≤ 7:00 → <strong>IPK 3.20</strong> (Memuaskan)</li>
+                <li>&lt; 2:00 → <strong>4.00</strong> (Summa Cum Laude)</li>
+                <li>&lt; 3:30 → <strong>3.75</strong> (Cum Laude)</li>
+                <li>&lt; 5:00 → <strong>3.50</strong> (Sangat Memuaskan)</li>
+                <li>&lt; 7:00 → <strong>3.00</strong> (Memuaskan)</li>
               </ul>
             </div>
           </div>
 
-          <button class="btn-main" id="btnStartGame">Mulai Petualangan 🚀</button>
+          <button class="btn-primary" id="btn-play" type="button">Mulai Main 🚀</button>
         </div>
       </div>
 
-      <!-- 2. PAUSE OVERLAY -->
-      <div class="overlay hidden" id="pauseOverlay">
-        <div class="modal" style="max-width: 380px;">
-          <h2>⏸️ Istirahat di Kantin</h2>
-          <p class="desc">Permainan dijeda. Timer berhenti sementara sampai kamu lanjut lagi.</p>
-          <div class="btn-row">
-            <button class="btn-main" id="btnResume">Lanjut ▶️</button>
-            <button class="btn-sub" id="btnRetryLevelPause">Ulangi Level 🔄</button>
-            <button class="btn-sub" id="btnBackLobbyPause">Ke Lobi Kampus 🏛️</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. REVISI TOTAL (GAME OVER LEVEL) -->
-      <div class="overlay hidden" id="deathOverlay">
+      <!-- PAUSE MODAL -->
+      <div class="overlay hidden" id="pause-overlay">
         <div class="modal" style="max-width: 400px;">
-          <h2 style="color: #dc2626;">💥 REVISI TOTAL!</h2>
-          <p class="desc">Nyawa habis! Jangan menyerah, revisi itu bagian dari perjuangan skripsi.</p>
+          <h2>⏸️ Istirahat Sejenak</h2>
+          <p class="desc">Timer berhenti sementara. Pilih aksi untuk melanjutkan perjalanan skripsimu.</p>
           <div class="btn-row">
-            <button class="btn-main" id="btnRetryLevel">Ulangi Level [R / Spasi] 🔄</button>
-            <button class="btn-sub" id="btnBackLobbyDeath">Kembali ke Lobi</button>
+            <button class="btn-primary" id="btn-resume" type="button">Lanjutkan ▶️</button>
+            <button class="btn-secondary" id="btn-pause-retry" type="button">Ulangi Level 🔄</button>
+            <button class="btn-secondary" id="btn-pause-lobby" type="button">Kembali ke Lobi 🏛️</button>
           </div>
         </div>
       </div>
 
-      <!-- 4. TRANSKRIP KELULUSAN (WIN) -->
-      <div class="overlay hidden" id="winOverlay">
+      <!-- GAME OVER MODAL -->
+      <div class="overlay hidden" id="gameover-overlay">
+        <div class="modal" style="max-width: 400px;">
+          <h2 style="color: #dc2626;">💥 Nyawa Habis!</h2>
+          <p class="desc">Jangan menyerah! Revisi adalah bagian dari perjalanan menuju wisuda.</p>
+          <div class="btn-row">
+            <button class="btn-primary" id="btn-go-retry" type="button">Ulangi Level 🔄</button>
+            <button class="btn-secondary" id="btn-go-lobby" type="button">Kembali ke Lobi 🏛️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VICTORY / TRANSKRIP KELULUSAN MODAL -->
+      <div class="overlay hidden" id="win-overlay">
         <div class="modal">
           <h1 style="color: #b45309;">🎓 TRANSKRIP KELULUSAN</h1>
-          <p class="desc">Selamat! Kamu telah menaklukkan seluruh 6 Pintu Skripsi dan resmi diwisuda!</p>
+          <p class="desc">Selamat! Seluruh 6 Pintu Skripsi telah berhasil kamu taklukkan dan kamu resmi diwisuda!</p>
 
           <div class="transcript-box">
-            <div class="ipk-big" id="winIpk">IPK 4.00</div>
-            <div class="predikat-badge" id="winPredikat">Summa Cum Laude (Lulusan Terbaik!)</div>
+            <div class="ipk-big" id="win-ipk">IPK 4.00</div>
+            <div class="predikat-pill" id="win-predikat">Summa Cum Laude</div>
             <div class="stat-row">
-              <div>⏱️ Total Waktu: <strong id="winTime">00:00.0</strong></div>
-              <div>💥 Terkena Rintangan: <strong id="winHits">0x</strong></div>
+              <div>⏱️ Waktu Akhir: <strong id="win-time">00:00.0</strong></div>
+              <div>🔑 Kunci: <strong>5/5</strong></div>
             </div>
           </div>
 
-          <button class="btn-main" id="btnPlayAgain">Main Lagi (Kejar IPK 4.00) 🎓</button>
+          <button class="btn-primary" id="btn-play-again" type="button">Main Lagi 🎓</button>
         </div>
       </div>
     </section>
 
-    <!-- =====================================
-         KONTROL BAWAH (MOBILE + HINT)
-         ===================================== -->
+    <!-- ON-SCREEN CONTROLS -->
     <footer class="controls-footer">
-      <div class="touch-pad">
-        <button class="t-btn" id="tLeft">⬅️</button>
-        <button class="t-btn" id="tRight">➡️</button>
+      <div class="pad-group">
+        <button class="ctrl-btn" id="btn-left" type="button" aria-label="Kiri">←</button>
+        <button class="ctrl-btn" id="btn-right" type="button" aria-label="Kanan">→</button>
       </div>
-      <span class="hint-text">A/D atau Panah untuk gerak • Spasi/W untuk lompat • E/W untuk masuk pintu • Kembali ke Lobi = Nyawa Full!</span>
-      <div class="touch-pad">
-        <button class="t-btn" id="tEnter">🚪 Masuk</button>
-        <button class="t-btn" id="tJump">⬆️ Lompat</button>
+      <span class="hint-text">A/D atau Panah untuk gerak • Spasi/W untuk lompat • E/W untuk masuk pintu • Kembali ke Lobi = HP Full!</span>
+      <div class="pad-group">
+        <button class="ctrl-btn" id="btn-enter" type="button">🚪 Masuk</button>
+        <button class="ctrl-btn" id="btn-jump" type="button">⬆ Lompat</button>
       </div>
     </footer>
   </main>
 
   <script>
-    /**
-     * =========================================================================
-     * SKRIPSI QUEST: 6 Pintu Menuju Wisuda
-     * 2D Platformer (Pico Park Hub + Geometry Dash Obstacles)
-     * Single-file HTML5 Canvas + Web Audio API
-     * =========================================================================
-     */
+    (function () {
+      "use strict";
 
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-    const W = 960;
-    const H = 540;
+      function initGame() {
+        /* =====================================================================
+           1. DOM REFERENCES
+           ===================================================================== */
+        const canvas = document.getElementById("game-canvas");
+        const ctx = canvas.getContext("2d");
+        const W = 960;
+        const H = 540;
 
-    /* =========================================================================
-       1. AUDIO ENGINE (WEB AUDIO API - ZERO EXTERNAL FILES)
-       ========================================================================= */
-    class AudioEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-        this.mode = "none"; // "lobby" | "level" | "wisuda" | "none"
-        this.timer = null;
-        this.step = 0;
-        this.bpm = 128;
+        const hudHearts = document.getElementById("hud-hearts");
+        const hudHpText = document.getElementById("hud-hp-text");
+        const hudHpFill = document.getElementById("hud-hp-fill");
+        const hudKeyCount = document.getElementById("hud-key-count");
+        const hudKeySlots = document.getElementById("hud-key-slots");
+        const hudLevelPill = document.getElementById("hud-level-pill");
+        const hudTimer = document.getElementById("hud-timer");
+        const hudIpk = document.getElementById("hud-ipk");
 
-        // Melodi Lobi Kampus (santai & ceria)
-        this.lobbyMel = [
-          523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0,
-          440.00, 0, 523.25, 0, 659.25, 587.33, 523.25, 0
-        ];
-        this.lobbyBass = [
-          261.63, 0, 196.00, 0, 220.00, 0, 196.00, 0,
-          174.61, 0, 196.00, 0, 261.63, 0, 196.00, 0
-        ];
+        const btnMusic = document.getElementById("btn-music");
+        const btnPause = document.getElementById("btn-pause");
+        const btnPlay = document.getElementById("btn-play");
+        const btnResume = document.getElementById("btn-resume");
+        const btnPauseRetry = document.getElementById("btn-pause-retry");
+        const btnPauseLobby = document.getElementById("btn-pause-lobby");
+        const btnGoRetry = document.getElementById("btn-go-retry");
+        const btnGoLobby = document.getElementById("btn-go-lobby");
+        const btnPlayAgain = document.getElementById("btn-play-again");
 
-        // Melodi Level (enerjik ala Geometry Dash / Pico Park)
-        this.levelMel = [
-          523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
-          523.25, 587.33, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99
-        ];
-        this.levelBass = [
-          130.81, 130.81, 196.00, 130.81, 174.61, 174.61, 196.00, 146.83,
-          130.81, 130.81, 164.81, 196.00, 220.00, 196.00, 174.61, 196.00
-        ];
+        const titleOverlay = document.getElementById("title-overlay");
+        const pauseOverlay = document.getElementById("pause-overlay");
+        const gameoverOverlay = document.getElementById("gameover-overlay");
+        const winOverlay = document.getElementById("win-overlay");
 
-        // Fanfare Wisuda (meriah)
-        this.wisudaMel = [
-          523.25, 659.25, 783.99, 1046.50, 0, 783.99, 1046.50, 0,
-          880.00, 783.99, 659.25, 783.99, 1046.50, 0, 1046.50, 0
-        ];
-        this.wisudaBass = [
-          261.63, 0, 196.00, 0, 261.63, 0, 196.00, 0,
-          220.00, 0, 174.61, 0, 196.00, 0, 261.63, 0
-        ];
-      }
+        const winIpk = document.getElementById("win-ipk");
+        const winPredikat = document.getElementById("win-predikat");
+        const winTime = document.getElementById("win-time");
 
-      init() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
-        }
-        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
-      }
+        /* =====================================================================
+           2. SAFE WEB AUDIO API ENGINE (ALL CALLS GUARDED WITH TRY/CATCH)
+           ===================================================================== */
+        const audio = {
+          ctx: null,
+          muted: false,
+          bgmMode: "none",
+          timerId: null,
+          step: 0,
+          bpm: 128,
+          lobbyMel: [523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0, 440.0, 0, 523.25, 0, 659.25, 587.33, 523.25, 0],
+          lobbyBass: [261.63, 0, 196.0, 0, 220.0, 0, 196.0, 0, 174.61, 0, 196.0, 0, 261.63, 0, 196.0, 0],
+          levelMel: [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99],
+          levelBass: [130.81, 130.81, 196.0, 130.81, 174.61, 174.61, 196.0, 146.83, 130.81, 130.81, 164.81, 196.0, 220.0, 196.0, 174.61, 196.0],
+          wisudaMel: [523.25, 659.25, 783.99, 1046.5, 0, 783.99, 1046.5, 0, 880.0, 783.99, 659.25, 783.99, 1046.5, 0, 1046.5, 0],
+          wisudaBass: [261.63, 0, 196.0, 0, 261.63, 0, 196.0, 0, 220.0, 0, 174.61, 0, 196.0, 0, 261.63, 0],
 
-      tone(freq, dur, type = "square", vol = 0.06, delay = 0) {
-        if (this.muted || !this.ctx || !freq) return;
-        try {
-          const t = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(vol, t + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + dur + 0.02);
-        } catch (e) {}
-      }
-
-      playBgm(mode, bpm = 128) {
-        this.init();
-        if (this.mode === mode && this.bpm === bpm && this.timer) return;
-        this.stopBgm();
-        this.mode = mode;
-        this.bpm = bpm;
-        this.step = 0;
-        if (!this.muted && mode !== "none") this.tick();
-      }
-
-      tick() {
-        if (this.muted || this.mode === "none") return;
-        const ms = (60 / this.bpm / 2) * 1000;
-        const mel = this.mode === "lobby" ? this.lobbyMel : (this.mode === "wisuda" ? this.wisudaMel : this.levelMel);
-        const bas = this.mode === "lobby" ? this.lobbyBass : (this.mode === "wisuda" ? this.wisudaBass : this.levelBass);
-        const i = this.step % mel.length;
-        const wave = this.mode === "lobby" ? "triangle" : "square";
-        if (mel[i]) this.tone(mel[i], (ms / 1000) * 0.85, wave, this.mode === "lobby" ? 0.055 : 0.04);
-        if (bas[i]) this.tone(bas[i], (ms / 1000) * 0.9, "triangle", 0.06);
-        this.step++;
-        this.timer = setTimeout(() => this.tick(), ms);
-      }
-
-      stopBgm() {
-        if (this.timer) {
-          clearTimeout(this.timer);
-          this.timer = null;
-        }
-      }
-
-      toggleMute() {
-        this.init();
-        this.muted = !this.muted;
-        if (this.muted) {
-          this.stopBgm();
-        } else if (this.mode !== "none") {
-          this.tick();
-        }
-        return this.muted;
-      }
-
-      sfxJump() {
-        this.tone(320, 0.07, "square", 0.07, 0);
-        this.tone(480, 0.09, "square", 0.06, 0.04);
-      }
-      sfxBounce() {
-        this.tone(360, 0.07, "triangle", 0.1, 0);
-        this.tone(620, 0.1, "triangle", 0.1, 0.05);
-        this.tone(860, 0.12, "triangle", 0.08, 0.1);
-      }
-      sfxKey() {
-        this.tone(659.25, 0.08, "square", 0.09, 0);
-        this.tone(880.00, 0.08, "square", 0.09, 0.07);
-        this.tone(1174.66, 0.18, "square", 0.09, 0.14);
-      }
-      sfxDoor() {
-        this.tone(440, 0.08, "triangle", 0.09, 0);
-        this.tone(554.37, 0.12, "triangle", 0.09, 0.07);
-      }
-      sfxHit() {
-        this.tone(170, 0.12, "sawtooth", 0.11, 0);
-        this.tone(110, 0.18, "sawtooth", 0.11, 0.08);
-      }
-      sfxHeal() {
-        this.tone(523.25, 0.09, "sine", 0.1, 0);
-        this.tone(659.25, 0.09, "sine", 0.1, 0.08);
-        this.tone(783.99, 0.16, "sine", 0.1, 0.16);
-      }
-      sfxCheckpoint() {
-        this.tone(587.33, 0.08, "triangle", 0.09, 0);
-        this.tone(880.00, 0.12, "triangle", 0.09, 0.07);
-      }
-      sfxWin() {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-        const times = [0, 0.1, 0.2, 0.3, 0.45, 0.58];
-        notes.forEach((n, idx) => this.tone(n, 0.22, "square", 0.09, times[idx]));
-      }
-    }
-
-    const audio = new AudioEngine();
-
-    /* =========================================================================
-       2. KONFIGURASI LEVEL & DATA LOBI KAMPUS
-       ========================================================================= */
-    const LEVEL_META = [
-      { id: 1, name: "1. Brainstorming", room: "📚 Level 1: Brainstorming (Perpustakaan)", bg: "#fef3c7", bpm: 138 },
-      { id: 2, name: "2. Penelitian",    room: "🧪 Level 2: Penelitian (Laboratorium)",     bg: "#ccfbf1", bpm: 146 },
-      { id: 3, name: "3. Data",          room: "💻 Level 3: Data (Lab Komputer)",           bg: "#1e1b4b", bpm: 156 },
-      { id: 4, name: "4. Revisi",        room: "📝 Level 4: Revisi (Ruang Dosen)",          bg: "#ffedd5", bpm: 164 },
-      { id: 5, name: "5. Sidang",        room: "🏛️ Level 5: Sidang (Auditorium)",           bg: "#0f172a", bpm: 172 },
-      { id: 6, name: "6. PINTU WISUDA",  room: "🎓 PANGGUNG WISUDA",                        bg: "#1e1b4b", bpm: 134 }
-    ];
-
-    /** Membuat definisi geometri untuk Lobi Kampus (0) dan Level 1..6 */
-    function buildStage(sceneId) {
-      if (sceneId === 0) {
-        // LOBI KAMPUS (960x540 - 2 Lantai: Bawah & Atas)
-        return {
-          id: 0,
-          width: 960,
-          height: 540,
-          spawn: { x: 75, y: 430 },
-          platforms: [
-            // Lantai Dasar
-            { x: 0, y: 480, w: 960, h: 60, style: "floor" },
-            // Tangga / Platform penghubung ke Lantai Atas (kiri & kanan)
-            { x: 35,  y: 405, w: 85, h: 18, style: "wood" },
-            { x: 115, y: 335, w: 95, h: 18, style: "wood" },
-            { x: 840, y: 405, w: 85, h: 18, style: "wood" },
-            { x: 750, y: 335, w: 95, h: 18, style: "wood" },
-            // Lantai Atas (Balkon Kampus)
-            { x: 180, y: 260, w: 600, h: 24, style: "balcony" }
-          ],
-          doors: [
-            // Lantai Dasar: 1, 2, 3
-            { id: 1, x: 205, y: 404, w: 54, h: 76, label: "1. Brainstorming" },
-            { id: 2, x: 453, y: 404, w: 54, h: 76, label: "2. Penelitian" },
-            { id: 3, x: 700, y: 404, w: 54, h: 76, label: "3. Data" },
-            // Lantai Atas: 4, 5, 6 (Wisuda)
-            { id: 4, x: 245, y: 184, w: 54, h: 76, label: "4. Revisi" },
-            { id: 5, x: 453, y: 184, w: 54, h: 76, label: "5. Sidang" },
-            { id: 6, x: 648, y: 168, w: 72, h: 92, label: "6. PINTU WISUDA", isWisuda: true }
-          ],
-          spikes: [], movingPlatforms: [], blinkPlatforms: [], bouncePads: [],
-          patrols: [], fallingHazards: [], saws: [], emitters: [], checkpoints: []
-        };
-      }
-
-      if (sceneId === 1) {
-        // LEVEL 1: BRAINSTORMING (Perpustakaan - Spikes statis, celah, bounce pad buku)
-        return {
-          id: 1,
-          width: 2250,
-          height: 540,
-          spawn: { x: 70, y: 400 },
-          platforms: [
-            { x: 0,    y: 460, w: 460, h: 80 },
-            { x: 560,  y: 430, w: 260, h: 110 },
-            { x: 920,  y: 380, w: 220, h: 160 },
-            { x: 1180, y: 460, w: 240, h: 80 },
-            { x: 1300, y: 270, w: 200, h: 24 }, // Dicapai lewat bounce pad buku!
-            { x: 1590, y: 310, w: 220, h: 24 },
-            { x: 1860, y: 410, w: 390, h: 130 }
-          ],
-          spikes: [
-            { x: 240, y: 436, count: 2 },
-            { x: 660, y: 406, count: 2 },
-            { x: 1010, y: 356, count: 2 },
-            { x: 1680, y: 286, count: 1 },
-            { x: 1960, y: 386, count: 2 }
-          ],
-          bouncePads: [
-            { x: 1245, y: 444, w: 48, h: 16, power: -760 }
-          ],
-          checkpoints: [
-            { x: 955, y: 332, reached: false }
-          ],
-          key: { x: 1745, y: 260, collected: false },
-          exitDoor: { x: 2135, y: 334, w: 54, h: 76 },
-          movingPlatforms: [], blinkPlatforms: [], patrols: [], fallingHazards: [], saws: [], emitters: []
-        };
-      }
-
-      if (sceneId === 2) {
-        // LEVEL 2: PENELITIAN (Lab Kampus - Troli Lab bergerak, Responden Kabur patroli, spikes)
-        return {
-          id: 2,
-          width: 2400,
-          height: 540,
-          spawn: { x: 70, y: 400 },
-          platforms: [
-            { x: 0,    y: 460, w: 340, h: 80 },
-            { x: 650,  y: 420, w: 320, h: 120 },
-            { x: 1260, y: 320, w: 340, h: 220 },
-            { x: 1700, y: 390, w: 240, h: 150 },
-            { x: 2020, y: 390, w: 380, h: 150 }
-          ],
-          movingPlatforms: [
-            { x: 380, y: 440, w: 110, h: 20, minX: 365, maxX: 525, minY: 440, maxY: 440, vx: 95, vy: 0 },
-            // Elevator naik-turun menjembatani platform kiri (y=420) dan kanan (y=320)
-            { x: 1055, y: 420, w: 120, h: 20, minX: 1055, maxX: 1055, minY: 315, maxY: 425, vx: 0, vy: -85 }
-          ],
-          patrols: [
-            { x: 740,  y: 388, w: 32, h: 32, minX: 665,  maxX: 930,  vx: 115, label: "Responden" },
-            { x: 1360, y: 288, w: 32, h: 32, minX: 1275, maxX: 1560, vx: 135, label: "Responden" },
-            { x: 2080, y: 358, w: 32, h: 32, minX: 2035, maxX: 2210, vx: 125, label: "Responden" }
-          ],
-          spikes: [
-            { x: 210, y: 436, count: 2 },
-            { x: 1800, y: 366, count: 2 }
-          ],
-          checkpoints: [
-            { x: 1290, y: 272, reached: false }
-          ],
-          key: { x: 1815, y: 310, collected: false },
-          exitDoor: { x: 2295, y: 314, w: 54, h: 76 },
-          blinkPlatforms: [], bouncePads: [], fallingHazards: [], saws: [], emitters: []
-        };
-      }
-
-      if (sceneId === 3) {
-        // LEVEL 3: DATA (Lab Komputer - WiFi Putus-Nyambung blinking platforms, spring, spikes)
-        return {
-          id: 3,
-          width: 2450,
-          height: 540,
-          spawn: { x: 70, y: 400 },
-          platforms: [
-            { x: 0,    y: 460, w: 320, h: 80 },
-            { x: 880,  y: 420, w: 280, h: 120 },
-            { x: 1670, y: 350, w: 240, h: 190 },
-            { x: 2020, y: 390, w: 430, h: 150 }
-          ],
-          blinkPlatforms: [
-            { x: 380,  y: 430, w: 120, h: 20, period: 3.0, offset: 0.0 },
-            { x: 550,  y: 395, w: 120, h: 20, period: 3.0, offset: 0.9 },
-            { x: 720,  y: 420, w: 120, h: 20, period: 3.0, offset: 1.8 },
-            { x: 1220, y: 370, w: 120, h: 20, period: 2.8, offset: 0.2 },
-            { x: 1390, y: 330, w: 120, h: 20, period: 2.8, offset: 1.1 },
-            { x: 1530, y: 350, w: 100, h: 20, period: 2.8, offset: 1.9 }
-          ],
-          bouncePads: [
-            { x: 1070, y: 404, w: 48, h: 16, power: -720 }
-          ],
-          spikes: [
-            { x: 190,  y: 436, count: 2 },
-            { x: 960,  y: 396, count: 2 },
-            { x: 2110, y: 366, count: 2 },
-            { x: 2210, y: 366, count: 2 }
-          ],
-          checkpoints: [
-            { x: 915, y: 372, reached: false }
-          ],
-          key: { x: 1790, y: 290, collected: false },
-          exitDoor: { x: 2345, y: 314, w: 54, h: 76 },
-          movingPlatforms: [], patrols: [], fallingHazards: [], saws: [], emitters: []
-        };
-      }
-
-      if (sceneId === 4) {
-        // LEVEL 4: REVISI (Ruang Dosen - Coretan Revisi jatuh dengan tanda !, Gergaji Deadline, platform bergerak)
-        return {
-          id: 4,
-          width: 2520,
-          height: 540,
-          spawn: { x: 70, y: 400 },
-          platforms: [
-            { x: 0,    y: 460, w: 380, h: 80 },
-            { x: 460,  y: 420, w: 340, h: 120 },
-            { x: 1120, y: 390, w: 380, h: 150 },
-            { x: 1600, y: 360, w: 340, h: 180 },
-            { x: 2040, y: 410, w: 480, h: 130 }
-          ],
-          movingPlatforms: [
-            { x: 850, y: 410, w: 115, h: 20, minX: 830, maxX: 990, minY: 410, maxY: 410, vx: 105, vy: 0 }
-          ],
-          fallingHazards: [
-            { x: 560,  y: -40, w: 34, h: 34, interval: 2.5, timer: 0.4, state: "wait", vy: 0 },
-            { x: 700,  y: -40, w: 34, h: 34, interval: 2.5, timer: 1.5, state: "wait", vy: 0 },
-            { x: 1700, y: -40, w: 34, h: 34, interval: 2.3, timer: 0.2, state: "wait", vy: 0 },
-            { x: 1840, y: -40, w: 34, h: 34, interval: 2.3, timer: 1.3, state: "wait", vy: 0 }
-          ],
-          saws: [
-            { cx: 1260, cy: 365, r: 26, angle: 0, minX: 1180, maxX: 1420, vx: 120 },
-            { cx: 2180, cy: 385, r: 26, angle: 0, minX: 2100, maxX: 2300, vx: 130 }
-          ],
-          spikes: [
-            { x: 240, y: 436, count: 2 },
-            { x: 1360, y: 366, count: 2 }
-          ],
-          checkpoints: [
-            { x: 1145, y: 342, reached: false }
-          ],
-          key: { x: 1775, y: 295, collected: false },
-          exitDoor: { x: 2410, y: 334, w: 54, h: 76 },
-          blinkPlatforms: [], bouncePads: [], patrols: [], emitters: []
-        };
-      }
-
-      if (sceneId === 5) {
-        // LEVEL 5: SIDANG (Auditorium - Gauntlet final: semua mekanik + Bola Pertanyaan Penguji)
-        return {
-          id: 5,
-          width: 2650,
-          height: 540,
-          spawn: { x: 70, y: 400 },
-          platforms: [
-            { x: 0,    y: 460, w: 320, h: 80 },
-            { x: 740,  y: 410, w: 340, h: 130 },
-            { x: 1440, y: 340, w: 340, h: 200 },
-            { x: 1880, y: 400, w: 320, h: 140 },
-            { x: 2290, y: 390, w: 360, h: 150 }
-          ],
-          movingPlatforms: [
-            { x: 370, y: 440, w: 110, h: 20, minX: 355, maxX: 590, minY: 440, maxY: 440, vx: 115, vy: 0 }
-          ],
-          blinkPlatforms: [
-            { x: 1130, y: 380, w: 115, h: 20, period: 2.7, offset: 0.0 },
-            { x: 1285, y: 345, w: 115, h: 20, period: 2.7, offset: 1.0 }
-          ],
-          bouncePads: [
-            { x: 1015, y: 394, w: 48, h: 16, power: -730 }
-          ],
-          spikes: [
-            { x: 190,  y: 436, count: 2 },
-            { x: 860,  y: 386, count: 2 },
-            { x: 2010, y: 376, count: 2 }
-          ],
-          emitters: [
-            { x: 1755, y: 298, dir: -1, interval: 2.1, timer: 0.6, speed: 245, orbs: [] },
-            { x: 2440, y: 348, dir: -1, interval: 2.2, timer: 1.2, speed: 260, orbs: [] }
-          ],
-          checkpoints: [
-            { x: 775,  y: 362, reached: false },
-            { x: 1475, y: 292, reached: false }
-          ],
-          key: { x: 2035, y: 315, collected: false },
-          exitDoor: { x: 2545, y: 314, w: 54, h: 76 },
-          patrols: [], fallingHazards: [], saws: []
-        };
-      }
-
-      // LEVEL 6: PINTU WISUDA (Panggung Wisuda - Karpet Merah & Ijazah/Trofi)
-      return {
-        id: 6,
-        width: 960,
-        height: 540,
-        spawn: { x: 90, y: 410 },
-        platforms: [
-          { x: 0, y: 465, w: 960, h: 75, style: "carpet" },
-          { x: 340, y: 435, w: 280, h: 30, style: "stage" }
-        ],
-        trophy: { x: 480, y: 372, r: 28 },
-        spikes: [], movingPlatforms: [], blinkPlatforms: [], bouncePads: [],
-        patrols: [], fallingHazards: [], saws: [], emitters: [], checkpoints: []
-      };
-    }
-
-    /* =========================================================================
-       3. STATE GLOBAL GAME & PEMAIN
-       ========================================================================= */
-    const game = {
-      status: "title", // "title" | "playing" | "paused" | "dead" | "win"
-      sceneId: 0,      // 0 = Lobi, 1..5 = Level, 6 = Wisuda
-      stage: buildStage(0),
-      keysCollected: [false, false, false, false, false], // Kunci 1..5
-      hp: 3,
-      maxHp: 3,
-      elapsed: 0,      // detik
-      totalHits: 0,
-      camX: 0,
-      shake: 0,
-      confetti: [],
-      particles: [],
-      floatTexts: [],
-      lastTime: 0
-    };
-
-    const player = {
-      x: 75,
-      y: 430,
-      w: 32,
-      h: 38,
-      vx: 0,
-      vy: 0,
-      facing: 1,
-      onGround: false,
-      coyote: 0,
-      jumpBuf: 0,
-      invuln: 0,
-      squashX: 1,
-      squashY: 1,
-      walkPhase: 0,
-      respawnX: 75,
-      respawnY: 430,
-      ridingPlatform: null,
-      hasKey: false,
-      keyTrailX: 75,
-      keyTrailY: 430
-    };
-
-    const keys = {
-      left: false,
-      right: false,
-      jumpHeld: false,
-      jumpPressed: false,
-      enterPressed: false
-    };
-
-    /* =========================================================================
-       4. REFERENSI DOM & UTILITAS IPK / TIMER
-       ========================================================================= */
-    const hudHearts     = document.getElementById("hudHearts");
-    const hudHpText     = document.getElementById("hudHpText");
-    const hudHpBar      = document.getElementById("hudHpBar");
-    const hudKeyCount   = document.getElementById("hudKeyCount");
-    const hudKeySlots   = document.getElementById("hudKeySlots");
-    const hudRoomName   = document.getElementById("hudRoomName");
-    const hudTimer      = document.getElementById("hudTimer");
-    const hudIpk        = document.getElementById("hudIpk");
-    const btnMusic      = document.getElementById("btnMusic");
-    const btnPause      = document.getElementById("btnPause");
-
-    const titleOverlay  = document.getElementById("titleOverlay");
-    const pauseOverlay  = document.getElementById("pauseOverlay");
-    const deathOverlay  = document.getElementById("deathOverlay");
-    const winOverlay    = document.getElementById("winOverlay");
-
-    const winIpk        = document.getElementById("winIpk");
-    const winPredikat   = document.getElementById("winPredikat");
-    const winTime       = document.getElementById("winTime");
-    const winHits       = document.getElementById("winHits");
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      const d = Math.floor((sec % 1) * 10);
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${d}`;
-    }
-
-    function getIpkInfo(sec) {
-      if (sec <= 150) return { ipk: "4.00", predikat: "Summa Cum Laude (Lulusan Terbaik!)", color: "#16a34a" };
-      if (sec <= 210) return { ipk: "3.75", predikat: "Cum Laude (Dengan Pujian)",          color: "#22c55e" };
-      if (sec <= 300) return { ipk: "3.50", predikat: "Sangat Memuaskan",                    color: "#0284c7" };
-      if (sec <= 420) return { ipk: "3.20", predikat: "Memuaskan",                           color: "#d97706" };
-      return                 { ipk: "2.85", predikat: "Lulus (Pejuang Skripsi Tangguh!)",    color: "#dc2626" };
-    }
-
-    function countKeys() {
-      return game.keysCollected.filter(Boolean).length;
-    }
-
-    function isDoorUnlocked(doorId) {
-      if (doorId === 1) return true;
-      if (doorId >= 2 && doorId <= 5) return game.keysCollected[doorId - 2];
-      if (doorId === 6) return countKeys() === 5;
-      return false;
-    }
-
-    function updateHUD() {
-      // Hearts & HP bar
-      let hStr = "";
-      for (let i = 0; i < game.maxHp; i++) hStr += i < game.hp ? "❤️" : "🖤";
-      hudHearts.textContent = hStr;
-      hudHpText.textContent = `${game.hp}/${game.maxHp}`;
-      hudHpBar.style.width = `${(game.hp / game.maxHp) * 100}%`;
-
-      // Keys
-      const kCount = countKeys();
-      hudKeyCount.textContent = `${kCount}/5`;
-      const dots = hudKeySlots.querySelectorAll(".key-dot");
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle("collected", game.keysCollected[idx]);
-      });
-
-      // Room Name
-      if (game.sceneId === 0) {
-        hudRoomName.textContent = "🏛️ LOBI KAMPUS";
-      } else {
-        hudRoomName.textContent = LEVEL_META[game.sceneId - 1].room;
-      }
-
-      // Timer & IPK
-      hudTimer.textContent = formatTime(game.elapsed);
-      const info = getIpkInfo(game.elapsed);
-      hudIpk.textContent = `IPK ${info.ipk}`;
-      hudIpk.style.background = info.color;
-    }
-
-    /* =========================================================================
-       5. EFEK PARTIKEL & TEKS MENGAMBANG
-       ========================================================================= */
-    function addFloatText(x, y, text, color = "#ffffff") {
-      game.floatTexts.push({ x, y, text, color, alpha: 1, vy: -52 });
-    }
-
-    function addParticles(x, y, color, count = 10) {
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 45 + Math.random() * 140;
-        game.particles.push({
-          x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 40,
-          r: 2.5 + Math.random() * 3.5,
-          color,
-          life: 0.45 + Math.random() * 0.35
-        });
-      }
-    }
-
-    /* =========================================================================
-       6. PERPINDAHAN SCENE (LOBI <-> LEVEL <-> WISUDA)
-       ========================================================================= */
-    function enterScene(sceneId, returnedWithKey = false) {
-      game.sceneId = sceneId;
-      game.stage = buildStage(sceneId);
-      game.camX = 0;
-      game.particles = [];
-      game.floatTexts = [];
-      game.confetti = [];
-
-      // Posisi spawn
-      if (sceneId === 0 && returnedWithKey) {
-        // Kembali ke Lobi: spawn di tengah bawah, refill HP FULL 3/3!
-        player.x = 465;
-        player.y = 430;
-        game.hp = game.maxHp;
-        audio.sfxHeal();
-        addFloatText(player.x + 16, player.y - 14, "+HP FULL! ❤️❤️❤️", "#22c55e");
-        addParticles(player.x + 16, player.y + 18, "#4ade80", 18);
-      } else {
-        player.x = game.stage.spawn.x;
-        player.y = game.stage.spawn.y;
-      }
-
-      player.vx = 0;
-      player.vy = 0;
-      player.onGround = false;
-      player.invuln = 0;
-      player.ridingPlatform = null;
-      player.respawnX = player.x;
-      player.respawnY = player.y;
-      player.hasKey = false;
-      player.keyTrailX = player.x;
-      player.keyTrailY = player.y;
-
-      // Musik sesuai ruangan
-      if (sceneId === 0) {
-        audio.playBgm("lobby", 122);
-      } else if (sceneId === 6) {
-        audio.playBgm("wisuda", 134);
-        // Spawn confetti meriah di Panggung Wisuda
-        const colors = ["#fbbf24", "#3b82f6", "#ef4444", "#22c55e", "#ec4899", "#a855f7"];
-        for (let i = 0; i < 65; i++) {
-          game.confetti.push({
-            x: Math.random() * W,
-            y: Math.random() * H - H,
-            w: 6 + Math.random() * 5,
-            h: 4 + Math.random() * 4,
-            vy: 55 + Math.random() * 80,
-            vx: (Math.random() - 0.5) * 40,
-            rot: Math.random() * Math.PI * 2,
-            color: colors[i % colors.length]
-          });
-        }
-      } else {
-        audio.playBgm("level", LEVEL_META[sceneId - 1].bpm);
-      }
-
-      updateHUD();
-    }
-
-    function startNewRun() {
-      audio.init();
-      game.status = "playing";
-      game.keysCollected = [false, false, false, false, false];
-      game.hp = game.maxHp;
-      game.elapsed = 0;
-      game.totalHits = 0;
-      titleOverlay.classList.add("hidden");
-      pauseOverlay.classList.add("hidden");
-      deathOverlay.classList.add("hidden");
-      winOverlay.classList.add("hidden");
-      enterScene(0, false);
-    }
-
-    function retryCurrentLevel() {
-      game.hp = game.maxHp;
-      game.status = "playing";
-      deathOverlay.classList.add("hidden");
-      enterScene(game.sceneId, false);
-    }
-
-    function damagePlayer(fromPit = false) {
-      if (player.invuln > 0 && !fromPit) return;
-      game.hp = Math.max(0, game.hp - 1);
-      game.totalHits++;
-      game.shake = 0.25;
-      audio.sfxHit();
-      addParticles(player.x + player.w / 2, player.y + player.h / 2, "#ef4444", 14);
-      addFloatText(player.x + 16, player.y - 10, "-1 ❤️", "#ef4444");
-      updateHUD();
-
-      if (game.hp <= 0) {
-        game.status = "dead";
-        deathOverlay.classList.remove("hidden");
-        return;
-      }
-
-      if (fromPit) {
-        player.x = player.respawnX;
-        player.y = player.respawnY;
-        player.vx = 0;
-        player.vy = 0;
-        player.invuln = 1.2;
-      } else {
-        player.vy = -340;
-    function getSolidPlatforms() {
-      const list = [];
-      for (const p of game.stage.platforms) list.push(p);
-      for (const bp of game.stage.blinkPlatforms) {
-        const phase = ((game.elapsed + bp.offset) % bp.period) / bp.period;
-        // Solid selama 65% siklus, hilang selama 35% siklus
-        if (phase < 0.65) list.push(bp);
-      }
-      return list;
-    }
-
-    function update(dt) {
-      if (game.status !== "playing") return;
-
-      // Timer terus berjalan sampai menyentuh Trofi Wisuda
-      game.elapsed += dt;
-      if (game.shake > 0) game.shake = Math.max(0, game.shake - dt);
-      if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
-
-      const st = game.stage;
-
-      // 1. Update Moving Platforms: simpan prevX/prevY lalu hitung delta dx/dy
-      for (const mp of st.movingPlatforms) {
-        mp.prevX = mp.x;
-        mp.prevY = mp.y;
-        mp.x += mp.vx * dt;
-        mp.y += mp.vy * dt;
-        if (mp.x < mp.minX) { mp.x = mp.minX; mp.vx = Math.abs(mp.vx); }
-        if (mp.x > mp.maxX) { mp.x = mp.maxX; mp.vx = -Math.abs(mp.vx); }
-        if (mp.y < mp.minY) { mp.y = mp.minY; mp.vy = Math.abs(mp.vy); }
-        if (mp.y > mp.maxY) { mp.y = mp.maxY; mp.vy = -Math.abs(mp.vy); }
-        mp.dx = mp.x - mp.prevX;
-        mp.dy = mp.y - mp.prevY;
-      }
-
-      // 1b. Carry Player: gendong karakter yang sedang menumpang platform bergerak
-      if (player.ridingPlatform) {
-        const rp = player.ridingPlatform;
-        const stillOver = player.x + player.w > rp.x + 2 && player.x < rp.x + rp.w - 2;
-        if (stillOver) {
-          player.x += rp.dx || 0;
-          player.y = rp.y - player.h;
-        }
-        player.ridingPlatform = null;
-      }
-
-      // 2. Input Gerakan Horizontal
-      const speed = 285;
-      if (keys.left && !keys.right) {
-        player.vx = -speed;
-        player.facing = -1;
-        player.walkPhase += dt * 15;
-      } else if (keys.right && !keys.left) {
-        player.vx = speed;
-        player.facing = 1;
-        player.walkPhase += dt * 15;
-      } else {
-        player.vx *= Math.pow(0.001, dt);
-        if (Math.abs(player.vx) < 8) player.vx = 0;
-        player.walkPhase += dt * 2.5;
-      }
-
-      // 3. Coyote Time & Jump Buffering
-      if (player.onGround) player.coyote = 0.1;
-      else player.coyote = Math.max(0, player.coyote - dt);
-
-      if (keys.jumpPressed) player.jumpBuf = 0.1;
-      else player.jumpBuf = Math.max(0, player.jumpBuf - dt);
-
-      if (player.jumpBuf > 0 && player.coyote > 0) {
-        player.vy = -595;
-      // 4. Resolusi Tabrakan Platform
-      // - Sumbu X HANYA memeriksa platform statis solid (moving platform = one-way top, anti-teleport!)
-      const solidPlats = getSolidPlatforms();
-      const wasOnGround = player.onGround;
-      player.onGround = false;
-
-      // Gerak X
-      player.x += player.vx * dt;
-      player.x = Math.max(0, Math.min(st.width - player.w, player.x));
-      for (const p of solidPlats) {
-        if (rectsOverlap(player, p)) {
-          if (player.vx > 0) player.x = p.x - player.w;
-          else if (player.vx < 0) player.x = p.x + p.w;
-        }
-      }
-
-      // Simpan posisi bawah karakter sebelum gerak vertikal (untuk swept-top check)
-      const prevPlayerBottom = player.y + player.h;
-
-      // Gerak Y terhadap platform statis solid
-      player.y += player.vy * dt;
-      for (const p of solidPlats) {
-        if (rectsOverlap(player, p)) {
-          if (player.vy > 0) {
-            player.y = p.y - player.h;
-            player.vy = 0;
-            player.onGround = true;
-            if (!wasOnGround) {
-              player.squashX = 1.18;
-              player.squashY = 0.84;
+          unlock: function () {
+            try {
+              if (!this.ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                  this.ctx = new AC();
+                }
+              }
+              if (this.ctx && this.ctx.state === "suspended") {
+                const p = this.ctx.resume();
+                if (p && typeof p.catch === "function") {
+                  p.catch(function () {});
+                }
+              }
+            } catch (err) {
+              // Ignore audio errors
             }
-          } else if (player.vy < 0) {
-            player.y = p.y + p.h;
-            player.vy = 0;
-          }
-        }
-      }
+          },
 
-      // Pendaratan One-Way Top pada Platform Bergerak (anti-teleport & anti-tembus)
-      if (player.vy >= 0) {
-        for (const mp of st.movingPlatforms) {
-          const horizOverlap = player.x + player.w > mp.x + 2 && player.x < mp.x + mp.w - 2;
-          const prevY = mp.prevY !== undefined ? mp.prevY : mp.y;
-          const dyAbs = Math.abs(mp.dy || 0);
-          const crossedTop = prevPlayerBottom <= prevY + Math.max(12, dyAbs + 6) && (player.y + player.h) >= mp.y - 2;
-          if (horizOverlap && crossedTop) {
-            player.y = mp.y - player.h;
-            player.vy = 0;
-            player.onGround = true;
-            player.ridingPlatform = mp;
-            if (!wasOnGround) {
-              player.squashX = 1.18;
-              player.squashY = 0.84;
+          tone: function (freq, dur, type, vol, delay) {
+            if (this.muted || !this.ctx || !freq) return;
+            try {
+              const t = this.ctx.currentTime + (delay || 0);
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = type || "square";
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.linearRampToValueAtTime(vol || 0.05, t + 0.01);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(t);
+              osc.stop(t + dur + 0.02);
+            } catch (err) {
+              // Ignore audio errors
             }
-            break;
+          },
+
+          stopBgm: function () {
+            try {
+              if (this.timerId !== null) {
+                clearTimeout(this.timerId);
+                this.timerId = null;
+              }
+            } catch (err) {
+              // Ignore
+            }
+          },
+
+          tick: function () {
+            if (this.muted || this.bgmMode === "none") return;
+            try {
+              const ms = (60 / this.bpm / 2) * 1000;
+              const mel = this.bgmMode === "lobby" ? this.lobbyMel : (this.bgmMode === "wisuda" ? this.wisudaMel : this.levelMel);
+              const bas = this.bgmMode === "lobby" ? this.lobbyBass : (this.bgmMode === "wisuda" ? this.wisudaBass : this.levelBass);
+              const i = this.step % mel.length;
+              const wave = this.bgmMode === "lobby" ? "triangle" : "square";
+              if (mel[i]) this.tone(mel[i], (ms / 1000) * 0.85, wave, this.bgmMode === "lobby" ? 0.045 : 0.032, 0);
+              if (bas[i]) this.tone(bas[i], (ms / 1000) * 0.9, "triangle", 0.05, 0);
+              this.step++;
+              this.timerId = setTimeout(function () {
+                audio.tick();
+              }, ms);
+            } catch (err) {
+              // Ignore
+            }
+          },
+
+          playBgm: function (mode, bpm) {
+            try {
+              this.unlock();
+              if (this.bgmMode === mode && this.bpm === bpm && this.timerId !== null) return;
+              this.stopBgm();
+              this.bgmMode = mode;
+              this.bpm = bpm || 128;
+              this.step = 0;
+              if (!this.muted && mode !== "none") {
+                this.tick();
+              }
+            } catch (err) {
+              // Ignore
+            }
+          },
+
+          toggleMute: function () {
+            try {
+              this.unlock();
+              this.muted = !this.muted;
+              if (this.muted) {
+                this.stopBgm();
+              } else if (this.bgmMode !== "none") {
+                this.tick();
+              }
+            } catch (err) {
+              // Ignore
+            }
+            return this.muted;
+          },
+
+          sfxJump: function () {
+            this.tone(330, 0.06, "square", 0.05, 0);
+            this.tone(490, 0.08, "square", 0.05, 0.04);
+          },
+          sfxKey: function () {
+            this.tone(659.25, 0.08, "square", 0.07, 0);
+            this.tone(880.0, 0.08, "square", 0.07, 0.07);
+            this.tone(1174.66, 0.16, "square", 0.07, 0.14);
+          },
+          sfxDoor: function () {
+            this.tone(440, 0.07, "triangle", 0.08, 0);
+            this.tone(554.37, 0.12, "triangle", 0.08, 0.06);
+          },
+          sfxCheckpoint: function () {
+            this.tone(587.33, 0.08, "triangle", 0.07, 0);
+            this.tone(880.0, 0.12, "triangle", 0.07, 0.07);
+          },
+          sfxHurt: function () {
+            this.tone(180, 0.12, "sawtooth", 0.09, 0);
+            this.tone(115, 0.18, "sawtooth", 0.09, 0.08);
+          },
+          sfxWin: function () {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const times = [0, 0.1, 0.2, 0.3, 0.44, 0.56];
+            for (let i = 0; i < notes.length; i++) {
+              this.tone(notes[i], 0.2, "square", 0.08, times[i]);
+            }
+          }
+        };
+
+        /* =====================================================================
+           3. LEVEL METADATA & STAGE BUILDER
+           ===================================================================== */
+        const LEVEL_META = [
+          { id: 1, title: "Level 1: Brainstorming (Perpustakaan)", short: "1. Brainstorming", bpm: 136 },
+          { id: 2, title: "Level 2: Penelitian (Laboratorium)", bpm: 146, short: "2. Penelitian" },
+          { id: 3, title: "Level 3: Data (Lab Komputer)", bpm: 154, short: "3. Data" },
+          { id: 4, title: "Level 4: Revisi (Ruang Dosen)", bpm: 162, short: "4. Revisi" },
+          { id: 5, title: "Level 5: Sidang (Ruang Sidang)", bpm: 170, short: "5. Sidang" },
+          { id: 6, title: "🎓 Panggung Wisuda", bpm: 134, short: "6. Wisuda" }
+        ];
+
+        function buildStage(sceneId) {
+          if (sceneId === 0) {
+            // LOBI KAMPUS (2 Lantai, 6 Pintu)
+            return {
+              id: 0,
+              width: 960,
+              height: 540,
+              spawn: { x: 80, y: 432 },
+              platforms: [
+                { x: 0, y: 480, w: 960, h: 60, style: "floor" },
+                // Tangga kiri ke lantai atas
+                { x: 32, y: 406, w: 86, h: 18, style: "stair" },
+                { x: 112, y: 334, w: 96, h: 18, style: "stair" },
+                // Tangga kanan ke lantai atas
+                { x: 842, y: 406, w: 86, h: 18, style: "stair" },
+                { x: 752, y: 334, w: 96, h: 18, style: "stair" },
+                // Balkon lantai atas
+                { x: 180, y: 262, w: 600, h: 24, style: "balcony" }
+              ],
+              doors: [
+                { id: 1, x: 205, y: 404, w: 56, h: 76, label: "1. Brainstorming" },
+                { id: 2, x: 452, y: 404, w: 56, h: 76, label: "2. Penelitian" },
+                { id: 3, x: 700, y: 404, w: 56, h: 76, label: "3. Data" },
+                { id: 4, x: 245, y: 186, w: 56, h: 76, label: "4. Revisi" },
+                { id: 5, x: 452, y: 186, w: 56, h: 76, label: "5. Sidang" },
+                { id: 6, x: 646, y: 170, w: 72, h: 92, label: "6. PINTU WISUDA", isWisuda: true }
+              ],
+              movingPlatforms: [],
+              blinkPlatforms: [],
+              spikes: [],
+              patrols: [],
+              fallingHazards: [],
+              saws: [],
+              emitters: [],
+              checkpoints: [],
+              key: null,
+              exitDoor: null,
+              trophy: null
+            };
+          }
+
+          if (sceneId === 1) {
+            // LEVEL 1: Brainstorming (Perpustakaan)
+            return {
+              id: 1,
+              width: 2150,
+              height: 540,
+              spawn: { x: 70, y: 400 },
+              platforms: [
+                { x: 0, y: 460, w: 460, h: 80 },
+                { x: 540, y: 425, w: 280, h: 115 },
+                { x: 920, y: 380, w: 300, h: 160 },
+                { x: 1470, y: 380, w: 270, h: 160 },
+                { x: 1820, y: 420, w: 330, h: 120 }
+              ],
+              movingPlatforms: [
+                { x: 1270, y: 395, w: 120, h: 20, minX: 1260, maxX: 1350, minY: 395, maxY: 395, vx: 80, vy: 0, prevX: 1270, prevY: 395, dx: 0, dy: 0 }
+              ],
+              blinkPlatforms: [],
+              spikes: [
+                { x: 255, y: 436, count: 2 },
+                { x: 650, y: 401, count: 2 },
+                { x: 1580, y: 356, count: 2 }
+              ],
+              patrols: [
+                { x: 1030, y: 348, w: 32, h: 32, minX: 940, maxX: 1170, vx: 100 }
+              ],
+              fallingHazards: [],
+              saws: [],
+              emitters: [],
+              checkpoints: [
+                { x: 950, y: 332, reached: false }
+              ],
+              key: { x: 1660, y: 320, collected: false },
+              exitDoor: { x: 2035, y: 344, w: 56, h: 76 },
+              doors: [],
+              trophy: null
+            };
+          }
+
+          if (sceneId === 2) {
+            // LEVEL 2: Penelitian (Laboratorium) — Elevator vertikal 120px (y=315..425)
+            return {
+              id: 2,
+              width: 2350,
+              height: 540,
+              spawn: { x: 70, y: 370 },
+              platforms: [
+                { x: 0, y: 420, w: 420, h: 120 },
+                { x: 660, y: 320, w: 440, h: 220 },
+                { x: 1200, y: 390, w: 300, h: 150 },
+                { x: 1600, y: 350, w: 280, h: 190 },
+                { x: 1960, y: 390, w: 390, h: 150 }
+              ],
+              movingPlatforms: [
+                // Elevator naik-turun lebar 120px menjembatani platform kiri (y=420) dan kanan (y=320)
+                { x: 480, y: 410, w: 120, h: 20, minX: 480, maxX: 480, minY: 315, maxY: 425, vx: 0, vy: -82, prevX: 480, prevY: 410, dx: 0, dy: 0 }
+              ],
+              blinkPlatforms: [],
+              patrols: [
+                { x: 150, y: 388, w: 32, h: 32, minX: 90, maxX: 350, vx: 110 },
+                { x: 860, y: 288, w: 32, h: 32, minX: 740, maxX: 1050, vx: 125 },
+                { x: 2060, y: 358, w: 32, h: 32, minX: 1980, maxX: 2190, vx: 115 }
+              ],
+              spikes: [
+                { x: 1320, y: 366, count: 2 },
+                { x: 1710, y: 326, count: 2 }
+              ],
+              fallingHazards: [],
+              saws: [],
+              emitters: [],
+              checkpoints: [
+                { x: 690, y: 272, reached: false }
+              ],
+              key: { x: 1775, y: 280, collected: false },
+              exitDoor: { x: 2240, y: 314, w: 56, h: 76 },
+              doors: [],
+              trophy: null
+            };
+          }
+
+          if (sceneId === 3) {
+            // LEVEL 3: Data (Lab Komputer)
+            return {
+              id: 3,
+              width: 2420,
+              height: 540,
+              spawn: { x: 70, y: 400 },
+              platforms: [
+                { x: 0, y: 460, w: 310, h: 80 },
+                { x: 870, y: 410, w: 300, h: 130 },
+                { x: 1650, y: 350, w: 280, h: 190 },
+                { x: 2020, y: 390, w: 400, h: 150 }
+              ],
+              movingPlatforms: [
+                { x: 1240, y: 375, w: 120, h: 20, minX: 1220, maxX: 1480, minY: 375, maxY: 375, vx: 105, vy: 0, prevX: 1240, prevY: 375, dx: 0, dy: 0 }
+              ],
+              blinkPlatforms: [
+                { x: 370, y: 430, w: 120, h: 20, period: 3.0, offset: 0.0 },
+                { x: 540, y: 395, w: 120, h: 20, period: 3.0, offset: 0.9 },
+                { x: 710, y: 415, w: 120, h: 20, period: 3.0, offset: 1.8 }
+              ],
+              spikes: [
+                { x: 190, y: 436, count: 2 },
+                { x: 1760, y: 326, count: 2 },
+                { x: 2120, y: 366, count: 2 }
+              ],
+              patrols: [
+                { x: 980, y: 378, w: 32, h: 32, minX: 900, maxX: 1120, vx: 120 }
+              ],
+              fallingHazards: [],
+              saws: [],
+              emitters: [],
+              checkpoints: [
+                { x: 900, y: 362, reached: false }
+              ],
+              key: { x: 1830, y: 285, collected: false },
+              exitDoor: { x: 2305, y: 314, w: 56, h: 76 },
+              doors: [],
+              trophy: null
+            };
+          }
+
+          if (sceneId === 4) {
+            // LEVEL 4: Revisi (Ruang Dosen)
+            return {
+              id: 4,
+              width: 2480,
+              height: 540,
+              spawn: { x: 70, y: 400 },
+              platforms: [
+                { x: 0, y: 460, w: 360, h: 80 },
+                { x: 450, y: 420, w: 360, h: 120 },
+                { x: 1120, y: 390, w: 380, h: 150 },
+                { x: 1600, y: 360, w: 340, h: 180 },
+                { x: 2030, y: 410, w: 450, h: 130 }
+              ],
+              movingPlatforms: [
+                { x: 870, y: 405, w: 120, h: 20, minX: 850, maxX: 990, minY: 405, maxY: 405, vx: 100, vy: 0, prevX: 870, prevY: 405, dx: 0, dy: 0 }
+              ],
+              blinkPlatforms: [],
+              fallingHazards: [
+                { x: 540, y: -40, w: 38, h: 34, interval: 2.5, timer: 0.4, state: "wait", vy: 0 },
+                { x: 700, y: -40, w: 38, h: 34, interval: 2.5, timer: 1.4, state: "wait", vy: 0 },
+                { x: 1710, y: -40, w: 38, h: 34, interval: 2.3, timer: 0.2, state: "wait", vy: 0 },
+                { x: 1850, y: -40, w: 38, h: 34, interval: 2.3, timer: 1.3, state: "wait", vy: 0 }
+              ],
+              saws: [
+                { cx: 1270, cy: 366, r: 25, angle: 0, minX: 1180, maxX: 1430, vx: 120 },
+                { cx: 2170, cy: 386, r: 25, angle: 0, minX: 2090, maxX: 2290, vx: 130 }
+              ],
+              spikes: [
+                { x: 230, y: 436, count: 2 },
+                { x: 1370, y: 366, count: 2 }
+              ],
+              patrols: [],
+              emitters: [],
+              checkpoints: [
+                { x: 1150, y: 342, reached: false }
+              ],
+              key: { x: 1790, y: 295, collected: false },
+              exitDoor: { x: 2370, y: 334, w: 56, h: 76 },
+              doors: [],
+              trophy: null
+            };
+          }
+
+          if (sceneId === 5) {
+            // LEVEL 5: Sidang (Ruang Sidang / Auditorium)
+            return {
+              id: 5,
+              width: 2560,
+              height: 540,
+              spawn: { x: 70, y: 400 },
+              platforms: [
+                { x: 0, y: 460, w: 310, h: 80 },
+                { x: 720, y: 410, w: 350, h: 130 },
+                { x: 1400, y: 350, w: 340, h: 190 },
+                { x: 1840, y: 390, w: 300, h: 150 },
+                { x: 2230, y: 390, w: 330, h: 150 }
+              ],
+              movingPlatforms: [
+                { x: 370, y: 430, w: 120, h: 20, minX: 355, maxX: 580, minY: 430, maxY: 430, vx: 115, vy: 0, prevX: 370, prevY: 430, dx: 0, dy: 0 },
+                { x: 1140, y: 380, w: 120, h: 20, minX: 1130, maxX: 1260, minY: 325, maxY: 410, vx: 0, vy: -78, prevX: 1140, prevY: 380, dx: 0, dy: 0 }
+              ],
+              blinkPlatforms: [],
+              spikes: [
+                { x: 190, y: 436, count: 2 },
+                { x: 860, y: 386, count: 2 },
+                { x: 1960, y: 366, count: 2 }
+              ],
+              patrols: [],
+              fallingHazards: [],
+              saws: [
+                { cx: 1560, cy: 325, r: 24, angle: 0, minX: 1490, maxX: 1680, vx: 125 }
+              ],
+              emitters: [
+                { x: 1715, y: 308, dir: -1, interval: 2.2, timer: 0.6, speed: 240, orbs: [] },
+                { x: 2380, y: 348, dir: -1, interval: 2.3, timer: 1.1, speed: 250, orbs: [] }
+              ],
+              checkpoints: [
+                { x: 755, y: 362, reached: false },
+                { x: 1435, y: 302, reached: false }
+              ],
+              key: { x: 2020, y: 310, collected: false },
+              exitDoor: { x: 2450, y: 314, w: 56, h: 76 },
+              doors: [],
+              trophy: null
+            };
+          }
+
+          // LEVEL 6: PANGGUNG WISUDA
+          return {
+            id: 6,
+            width: 960,
+            height: 540,
+            spawn: { x: 90, y: 400 },
+            platforms: [
+              { x: 0, y: 465, w: 960, h: 75, style: "carpet" },
+              { x: 340, y: 435, w: 280, h: 30, style: "stage" }
+            ],
+            doors: [],
+            movingPlatforms: [],
+            blinkPlatforms: [],
+            spikes: [],
+            patrols: [],
+            fallingHazards: [],
+            saws: [],
+            emitters: [],
+            checkpoints: [],
+            key: null,
+            exitDoor: null,
+            trophy: { x: 480, y: 372, r: 30 }
+          };
+        }
+
+        /* =====================================================================
+           4. GAME STATE & PLAYER STATE
+           ===================================================================== */
+        const state = {
+          mode: "title", // "title" | "lobby" | "level" | "wisuda" | "paused" | "gameover" | "win"
+          prevMode: "lobby",
+          sceneId: 0,
+          stage: buildStage(0),
+          keysCollected: [false, false, false, false, false],
+          hp: 3,
+          maxHp: 3,
+          elapsed: 0,
+          camX: 0,
+          shake: 0,
+          particles: [],
+          floatTexts: [],
+          confetti: [],
+          loopRunning: false,
+          lastFrameTime: 0
+        };
+
+        const player = {
+          x: 80,
+          y: 432,
+          w: 32,
+          h: 38,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          onGround: false,
+          coyote: 0,
+          jumpBuf: 0,
+          invuln: 0,
+          walkPhase: 0,
+          respawnX: 80,
+          respawnY: 432,
+          ridingPlatform: null,
+          hasKey: false,
+          keyTrailX: 80,
+          keyTrailY: 432
+        };
+
+        const input = {
+          left: false,
+          right: false,
+          jumpHeld: false,
+          jumpPressed: false,
+          enterPressed: false
+        };
+
+        /* =====================================================================
+           5. HELPERS (IPK, TIMER, COLLISION, HUD)
+           ===================================================================== */
+        function rectsOverlap(a, b) {
+          return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+
+        function formatTime(sec) {
+          const safe = Math.max(0, sec || 0);
+          const m = Math.floor(safe / 60);
+          const s = Math.floor(safe % 60);
+          const d = Math.floor((safe % 1) * 10);
+          return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + d;
+        }
+
+        function getIpkInfo(sec) {
+          if (sec < 120) return { ipk: "4.00", predikat: "Summa Cum Laude", color: "#16a34a" };
+          if (sec < 210) return { ipk: "3.75", predikat: "Cum Laude", color: "#22c55e" };
+          if (sec < 300) return { ipk: "3.50", predikat: "Sangat Memuaskan", color: "#0284c7" };
+          if (sec < 420) return { ipk: "3.00", predikat: "Memuaskan", color: "#d97706" };
+          return { ipk: "2.75", predikat: "Lulus Tepat Waktu", color: "#dc2626" };
+        }
+
+        function countKeys() {
+          let c = 0;
+          for (let i = 0; i < state.keysCollected.length; i++) {
+            if (state.keysCollected[i]) c++;
+          }
+          return c;
+        }
+
+        function isDoorUnlocked(doorId) {
+          if (doorId >= 1 && doorId <= 5) return true;
+          if (doorId === 6) return countKeys() === 5;
+          return false;
+        }
+
+        function updateHUD() {
+          let hearts = "";
+          for (let i = 0; i < state.maxHp; i++) {
+            hearts += i < state.hp ? "❤️" : "🖤";
+          }
+          hudHearts.textContent = hearts;
+          hudHpText.textContent = state.hp + "/" + state.maxHp;
+          hudHpFill.style.width = ((state.hp / state.maxHp) * 100) + "%";
+
+          const kCount = countKeys();
+          hudKeyCount.textContent = kCount + "/5";
+          const dots = hudKeySlots.querySelectorAll(".key-dot");
+          for (let i = 0; i < dots.length; i++) {
+            if (state.keysCollected[i]) dots[i].classList.add("collected");
+            else dots[i].classList.remove("collected");
+          }
+
+          if (state.sceneId === 0) {
+            hudLevelPill.textContent = "🏛️ Lobi Kampus";
+          } else {
+            hudLevelPill.textContent = LEVEL_META[state.sceneId - 1].title;
+          }
+
+          hudTimer.textContent = formatTime(state.elapsed);
+          const info = getIpkInfo(state.elapsed);
+          hudIpk.textContent = "IPK " + info.ipk;
+          hudIpk.style.background = info.color;
+        }
+
+        function addFloatText(x, y, text, color) {
+          state.floatTexts.push({ x: x, y: y, text: text, color: color || "#ffffff", alpha: 1, vy: -48 });
+        }
+
+        function addParticles(x, y, color, count) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 40 + Math.random() * 130;
+            state.particles.push({
+              x: x,
+              y: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 35,
+              r: 2.5 + Math.random() * 3,
+              color: color,
+              life: 0.4 + Math.random() * 0.3
+            });
           }
         }
-      }
 
-      // Jatuh ke jurang bawah
-      if (player.y > H + 40) {
-        damagePlayer(true);
-      }
-
-      // 5. Bounce Pads ("Ide Brilian")
-      for (const bp of st.bouncePads) {
-        if (rectsOverlap(player, bp)) {
-          player.vy = bp.power;
-          player.onGround = false;
-          player.squashX = 0.78;
-          player.squashY = 1.28;
-          audio.sfxBounce();
-          addParticles(bp.x + bp.w / 2, bp.y, "#fbbf24", 10);
+        /* =====================================================================
+           6. SCENE TRANSITIONS & START GAME
+           ===================================================================== */
+        function hideAllOverlays() {
+          titleOverlay.classList.add("hidden");
+          pauseOverlay.classList.add("hidden");
+          gameoverOverlay.classList.add("hidden");
+          winOverlay.classList.add("hidden");
         }
-      }
 
-      // 6. Checkpoints
-      for (const cp of st.checkpoints) {
-        if (!cp.reached && Math.abs(player.x - cp.x) < 36 && Math.abs(player.y - cp.y) < 50) {
-          cp.reached = true;
-          player.respawnX = cp.x;
-          player.respawnY = cp.y - 10;
-          audio.sfxCheckpoint();
-          addFloatText(cp.x, cp.y - 20, "CHECKPOINT! 🚩", "#38bdf8");
-          addParticles(cp.x, cp.y, "#38bdf8", 12);
-        }
-      }
+        function enterScene(sceneId, returnedWithKey) {
+          state.sceneId = sceneId;
+          state.stage = buildStage(sceneId);
+          state.camX = 0;
+          state.particles = [];
+          state.floatTexts = [];
+          state.confetti = [];
+          input.jumpPressed = false;
+          input.enterPressed = false;
 
-      // 7. Rintangan: Spikes
-      for (const sp of st.spikes) {
-        const box = { x: sp.x + 4, y: sp.y + 6, w: sp.count * 26 - 8, h: 18 };
-        if (rectsOverlap(player, box)) damagePlayer(false);
-      }
-
-      // 8. Rintangan: Patrols ("Responden Kabur")
-      for (const pt of st.patrols) {
-        pt.x += pt.vx * dt;
-        if (pt.x < pt.minX) { pt.x = pt.minX; pt.vx = Math.abs(pt.vx); }
-        if (pt.x > pt.maxX) { pt.x = pt.maxX; pt.vx = -Math.abs(pt.vx); }
-        if (rectsOverlap(player, pt)) damagePlayer(false);
-      }
-
-      // 9. Rintangan: Falling Hazards ("Coretan Revisi")
-      for (const fh of st.fallingHazards) {
-        fh.timer += dt;
-        if (fh.state === "wait" && fh.timer >= fh.interval - 0.65) {
-          fh.state = "warn";
-        } else if (fh.state === "warn" && fh.timer >= fh.interval) {
-          fh.state = "fall";
-          fh.y = -20;
-          fh.vy = 430;
-        } else if (fh.state === "fall") {
-          fh.y += fh.vy * dt;
-          if (rectsOverlap(player, fh)) damagePlayer(false);
-          if (fh.y > H + 30) {
-            fh.state = "wait";
-            fh.timer = 0;
-            fh.y = -40;
-          }
-        }
-      }
-
-      // 10. Rintangan: Rotating Saws ("Deadline")
-      for (const s of st.saws) {
-        s.angle += dt * 7;
-        s.cx += s.vx * dt;
-        if (s.cx < s.minX) { s.cx = s.minX; s.vx = Math.abs(s.vx); }
-        if (s.cx > s.maxX) { s.cx = s.maxX; s.vx = -Math.abs(s.vx); }
-        const dx = (player.x + player.w / 2) - s.cx;
-        const dy = (player.y + player.h / 2) - s.cy;
-        if (Math.hypot(dx, dy) < s.r + 12) damagePlayer(false);
-      }
-
-      // 11. Rintangan: Energy Orb Emitters ("Pertanyaan Dosen Penguji")
-      for (const em of st.emitters) {
-        em.timer += dt;
-        if (em.timer >= em.interval) {
-          em.timer = 0;
-          em.orbs.push({ x: em.x, y: em.y, vx: em.dir * em.speed, r: 11, life: 3.4 });
-        }
-        for (let i = em.orbs.length - 1; i >= 0; i--) {
-          const orb = em.orbs[i];
-          orb.x += orb.vx * dt;
-          orb.life -= dt;
-          const dx = (player.x + player.w / 2) - orb.x;
-          const dy = (player.y + player.h / 2) - orb.y;
-          if (Math.hypot(dx, dy) < orb.r + 13) {
-            damagePlayer(false);
-            em.orbs.splice(i, 1);
-            continue;
-          }
-          if (orb.life <= 0) em.orbs.splice(i, 1);
-        }
-      }
-
-      // 12. Interaksi Pintu di LOBI KAMPUS
-      if (game.sceneId === 0 && keys.enterPressed) {
-        for (const d of st.doors) {
-          if (rectsOverlap(player, d)) {
-            if (isDoorUnlocked(d.id)) {
-              audio.sfxDoor();
-              enterScene(d.id, false);
-              return;
+          if (sceneId === 0) {
+            state.mode = "lobby";
+            state.hp = state.maxHp; // Always refill HP in Campus Lobby!
+            if (returnedWithKey) {
+              player.x = 464;
+              player.y = 432;
+              addFloatText(480, 405, "+HP FULL! ❤️❤️❤️", "#22c55e");
+              addParticles(480, 445, "#4ade80", 16);
             } else {
-              audio.sfxHit();
-              addFloatText(d.x + d.w / 2, d.y - 12, "🔒 Terkunci!", "#f87171");
+              player.x = state.stage.spawn.x;
+              player.y = state.stage.spawn.y;
+            }
+            audio.playBgm("lobby", 122);
+          } else if (sceneId === 6) {
+            state.mode = "wisuda";
+            player.x = state.stage.spawn.x;
+            player.y = state.stage.spawn.y;
+            const colors = ["#fbbf24", "#3b82f6", "#ef4444", "#22c55e", "#ec4899", "#a855f7"];
+            for (let i = 0; i < 65; i++) {
+              state.confetti.push({
+                x: Math.random() * W,
+                y: Math.random() * H - H,
+                w: 6 + Math.random() * 5,
+                h: 4 + Math.random() * 4,
+                vy: 55 + Math.random() * 80,
+                vx: (Math.random() - 0.5) * 40,
+                rot: Math.random() * Math.PI * 2,
+                color: colors[i % colors.length]
+              });
+            }
+            audio.playBgm("wisuda", 134);
+          } else {
+            state.mode = "level";
+            player.x = state.stage.spawn.x;
+            player.y = state.stage.spawn.y;
+            audio.playBgm("level", LEVEL_META[sceneId - 1].bpm);
+          }
+
+          player.vx = 0;
+          player.vy = 0;
+          player.onGround = false;
+          player.invuln = 0;
+          player.ridingPlatform = null;
+          player.respawnX = player.x;
+          player.respawnY = player.y;
+          player.hasKey = false;
+          player.keyTrailX = player.x;
+          player.keyTrailY = player.y;
+
+          updateHUD();
+        }
+
+        function startGame() {
+          audio.unlock();
+          state.keysCollected = [false, false, false, false, false];
+          state.hp = state.maxHp;
+          state.elapsed = 0;
+          state.shake = 0;
+          hideAllOverlays();
+          btnPause.textContent = "⏸️";
+          enterScene(0, false);
+          state.lastFrameTime = performance.now();
+          if (!state.loopRunning) {
+            state.loopRunning = true;
+            requestAnimationFrame(loop);
+          }
+        }
+
+        function retryCurrentLevel() {
+          hideAllOverlays();
+          btnPause.textContent = "⏸️";
+          state.hp = state.maxHp;
+          enterScene(state.sceneId, false);
+          state.lastFrameTime = performance.now();
+        }
+
+        function returnToLobby() {
+          hideAllOverlays();
+          btnPause.textContent = "⏸️";
+          state.hp = state.maxHp;
+          enterScene(0, false);
+          state.lastFrameTime = performance.now();
+        }
+
+        function togglePause() {
+          if (state.mode === "lobby" || state.mode === "level" || state.mode === "wisuda") {
+            state.prevMode = state.mode;
+            state.mode = "paused";
+            pauseOverlay.classList.remove("hidden");
+            audio.stopBgm();
+            btnPause.textContent = "▶️";
+          } else if (state.mode === "paused") {
+            state.mode = state.prevMode;
+            pauseOverlay.classList.add("hidden");
+            state.lastFrameTime = performance.now();
+            if (!audio.muted) audio.tick();
+            btnPause.textContent = "⏸️";
+          }
+        }
+
+        function damagePlayer(fromPit) {
+          if (player.invuln > 0 && !fromPit) return;
+          state.hp = Math.max(0, state.hp - 1);
+          state.shake = 0.22;
+          audio.sfxHurt();
+          addParticles(player.x + player.w / 2, player.y + player.h / 2, "#ef4444", 12);
+          addFloatText(player.x + 16, player.y - 10, "-1 ❤️", "#ef4444");
+          updateHUD();
+
+          if (state.hp <= 0) {
+            state.mode = "gameover";
+            gameoverOverlay.classList.remove("hidden");
+            return;
+          }
+
+          player.x = player.respawnX;
+          player.y = player.respawnY;
+          player.vx = 0;
+          player.vy = 0;
+          player.ridingPlatform = null;
+          player.invuln = 1.2;
+        }
+
+        /* =====================================================================
+           7. PHYSICS UPDATE (FIXED ONE-WAY TOP + DELTA CARRY)
+           ===================================================================== */
+        function getSolidStaticPlatforms() {
+          const list = [];
+          const st = state.stage;
+          for (let i = 0; i < st.platforms.length; i++) {
+            list.push(st.platforms[i]);
+          }
+          for (let i = 0; i < st.blinkPlatforms.length; i++) {
+            const bp = st.blinkPlatforms[i];
+            const phase = ((state.elapsed + bp.offset) % bp.period) / bp.period;
+            if (phase < 0.65) {
+              list.push(bp);
             }
           }
-        }
-      }
-
-      // 13. Kunci Emas & Pintu Keluar di Level 1..5
-      if (game.sceneId >= 1 && game.sceneId <= 5) {
-        const k = st.key;
-        if (k && !k.collected) {
-          const dx = (player.x + player.w / 2) - k.x;
-          const dy = (player.y + player.h / 2) - k.y;
-          if (Math.hypot(dx, dy) < 34) {
-            k.collected = true;
-            player.hasKey = true;
-            player.keyTrailX = k.x;
-            player.keyTrailY = k.y;
-            audio.sfxKey();
-            addFloatText(k.x, k.y - 16, "🔑 KUNCI DIDAPAT!", "#fbbf24");
-            addParticles(k.x, k.y, "#fbbf24", 18);
-          }
-        }
-        // Kunci mengikuti di belakang karakter (ala Pico Park!)
-        if (player.hasKey) {
-          const targetX = player.x + (player.facing === 1 ? -24 : player.w + 24);
-          const targetY = player.y + 8 + Math.sin(game.elapsed * 6) * 4;
-          player.keyTrailX += (targetX - player.keyTrailX) * Math.min(1, dt * 8);
-          player.keyTrailY += (targetY - player.keyTrailY) * Math.min(1, dt * 8);
+          return list;
         }
 
-        // Pintu Keluar menuju Lobi
-        if (st.exitDoor && rectsOverlap(player, st.exitDoor)) {
-          if (player.hasKey) {
-            game.keysCollected[game.sceneId - 1] = true;
-            audio.sfxDoor();
-            enterScene(0, true);
+        function update(dt) {
+          if (state.mode !== "lobby" && state.mode !== "level" && state.mode !== "wisuda") {
             return;
-          } else if (keys.enterPressed) {
-            addFloatText(st.exitDoor.x + 25, st.exitDoor.y - 12, "Ambil Kunci Emas dulu! 🔑", "#fbbf24");
+          }
+
+          state.elapsed += dt;
+          if (state.shake > 0) state.shake = Math.max(0, state.shake - dt);
+          if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+
+          const st = state.stage;
+
+          // 1. Update Moving Platforms FIRST (store prevX/prevY, calculate dx/dy)
+          for (let i = 0; i < st.movingPlatforms.length; i++) {
+            const p = st.movingPlatforms[i];
+            p.prevX = p.x;
+            p.prevY = p.y;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.x < p.minX) {
+              p.x = p.minX;
+              p.vx = Math.abs(p.vx);
+            }
+            if (p.x > p.maxX) {
+              p.x = p.maxX;
+              p.vx = -Math.abs(p.vx);
+            }
+            if (p.y < p.minY) {
+              p.y = p.minY;
+              p.vy = Math.abs(p.vy);
+            }
+            if (p.y > p.maxY) {
+              p.y = p.maxY;
+              p.vy = -Math.abs(p.vy);
+            }
+            p.dx = p.x - p.prevX;
+            p.dy = p.y - p.prevY;
+          }
+
+          // 2. Carry riding player BEFORE horizontal input and gravity
+          if (player.ridingPlatform) {
+            const rp = player.ridingPlatform;
+            const stillOver = player.x + player.w > rp.x + 2 && player.x < rp.x + rp.w - 2;
+            if (stillOver) {
+              player.x += rp.dx;
+              player.y += rp.dy;
+            } else {
+              player.ridingPlatform = null;
+            }
+          }
+
+          // 3. Horizontal movement input
+          const moveSpeed = 280;
+          if (input.left && !input.right) {
+            player.vx = -moveSpeed;
+            player.facing = -1;
+            player.walkPhase += dt * 14;
+          } else if (input.right && !input.left) {
+            player.vx = moveSpeed;
+            player.facing = 1;
+            player.walkPhase += dt * 14;
+          } else {
+            player.vx = 0;
+            player.walkPhase += dt * 2;
+          }
+
+          // 4. Jump (coyote time + jump buffer)
+          if (player.onGround) player.coyote = 0.1;
+          else player.coyote = Math.max(0, player.coyote - dt);
+
+          if (input.jumpPressed) player.jumpBuf = 0.1;
+          else player.jumpBuf = Math.max(0, player.jumpBuf - dt);
+
+          if (player.jumpBuf > 0 && player.coyote > 0) {
+            player.vy = -590;
+            player.onGround = false;
+            player.ridingPlatform = null; // clear riding platform on jump
+            player.coyote = 0;
+            player.jumpBuf = 0;
+            audio.sfxJump();
+          }
+
+          // Gravity
+          player.vy += 1480 * dt;
+          if (player.vy > 760) player.vy = 760;
+
+          // 5. Static solid collision (X-axis) — movingPlatforms NEVER included here!
+          const solidPlats = getSolidStaticPlatforms();
+          player.x += player.vx * dt;
+          if (player.x < 0) player.x = 0;
+          if (player.x > st.width - player.w) player.x = st.width - player.w;
+
+          for (let i = 0; i < solidPlats.length; i++) {
+            const sp = solidPlats[i];
+            if (rectsOverlap(player, sp)) {
+              if (player.vx > 0) player.x = sp.x - player.w;
+              else if (player.vx < 0) player.x = sp.x + sp.w;
+            }
+          }
+
+          // 6. Vertical collision (Y-axis)
+          const prevBottom = player.y + player.h;
+          player.y += player.vy * dt;
+          player.onGround = false;
+          let landedOnMoving = null;
+
+          // Static platforms (solid top & bottom)
+          for (let i = 0; i < solidPlats.length; i++) {
+            const sp = solidPlats[i];
+            if (rectsOverlap(player, sp)) {
+              if (player.vy >= 0) {
+                player.y = sp.y - player.h;
+                player.vy = 0;
+                player.onGround = true;
+              } else {
+                player.y = sp.y + sp.h;
+                player.vy = 0;
+              }
+            }
+          }
+
+          // Moving platforms (STRICTLY one-way top swept check)
+          if (player.vy >= 0) {
+            for (let i = 0; i < st.movingPlatforms.length; i++) {
+              const mp = st.movingPlatforms[i];
+              const horizOverlap = player.x + player.w > mp.x + 2 && player.x < mp.x + mp.w - 2;
+              const crossedTop = prevBottom <= mp.prevY + 10 && player.y + player.h >= mp.y - 2;
+              if (horizOverlap && crossedTop) {
+                player.y = mp.y - player.h;
+                player.vy = 0;
+                player.onGround = true;
+                landedOnMoving = mp;
+                break;
+              }
+            }
+          }
+          player.ridingPlatform = landedOnMoving;
+
+          // Pit fall
+          if (player.y > H + 40) {
+            damagePlayer(true);
+          }
+
+          // 7. Checkpoints
+          for (let i = 0; i < st.checkpoints.length; i++) {
+            const cp = st.checkpoints[i];
+            if (!cp.reached && Math.abs(player.x - cp.x) < 38 && Math.abs(player.y - cp.y) < 56) {
+              cp.reached = true;
+              player.respawnX = cp.x;
+              player.respawnY = cp.y - 10;
+              audio.sfxCheckpoint();
+              addFloatText(cp.x, cp.y - 20, "CHECKPOINT! 🚩", "#38bdf8");
+              addParticles(cp.x, cp.y, "#38bdf8", 12);
+            }
+          }
+
+          // 8. Hazards: Spikes
+          for (let i = 0; i < st.spikes.length; i++) {
+            const s = st.spikes[i];
+            const box = { x: s.x + 4, y: s.y + 6, w: s.count * 26 - 8, h: 18 };
+            if (rectsOverlap(player, box)) damagePlayer(false);
+          }
+
+          // 9. Hazards: Patrols
+          for (let i = 0; i < st.patrols.length; i++) {
+            const pt = st.patrols[i];
+            pt.x += pt.vx * dt;
+            if (pt.x < pt.minX) {
+              pt.x = pt.minX;
+              pt.vx = Math.abs(pt.vx);
+            }
+            if (pt.x > pt.maxX) {
+              pt.x = pt.maxX;
+              pt.vx = -Math.abs(pt.vx);
+            }
+            if (rectsOverlap(player, pt)) damagePlayer(false);
+          }
+
+          // 10. Hazards: Falling Revision Notes
+          for (let i = 0; i < st.fallingHazards.length; i++) {
+            const fh = st.fallingHazards[i];
+            fh.timer += dt;
+            if (fh.state === "wait" && fh.timer >= fh.interval - 0.65) {
+              fh.state = "warn";
+            } else if (fh.state === "warn" && fh.timer >= fh.interval) {
+              fh.state = "fall";
+              fh.y = -24;
+              fh.vy = 420;
+            } else if (fh.state === "fall") {
+              fh.y += fh.vy * dt;
+              if (rectsOverlap(player, fh)) damagePlayer(false);
+              if (fh.y > H + 36) {
+                fh.state = "wait";
+                fh.timer = 0;
+                fh.y = -40;
+              }
+            }
+          }
+
+          // 11. Hazards: Rotating Saws ("DEADLINE")
+          for (let i = 0; i < st.saws.length; i++) {
+            const sw = st.saws[i];
+            sw.angle += dt * 7;
+            sw.cx += sw.vx * dt;
+            if (sw.cx < sw.minX) {
+              sw.cx = sw.minX;
+              sw.vx = Math.abs(sw.vx);
+            }
+            if (sw.cx > sw.maxX) {
+              sw.cx = sw.maxX;
+              sw.vx = -Math.abs(sw.vx);
+            }
+            const dx = player.x + player.w / 2 - sw.cx;
+            const dy = player.y + player.h / 2 - sw.cy;
+            if (Math.hypot(dx, dy) < sw.r + 12) damagePlayer(false);
+          }
+
+          // 12. Hazards: Question Orbs
+          for (let i = 0; i < st.emitters.length; i++) {
+            const em = st.emitters[i];
+            em.timer += dt;
+            if (em.timer >= em.interval) {
+              em.timer = 0;
+              em.orbs.push({ x: em.x, y: em.y, vx: em.dir * em.speed, r: 11, life: 3.2 });
+            }
+            for (let j = em.orbs.length - 1; j >= 0; j--) {
+              const orb = em.orbs[j];
+              orb.x += orb.vx * dt;
+              orb.life -= dt;
+              const dx = player.x + player.w / 2 - orb.x;
+              const dy = player.y + player.h / 2 - orb.y;
+              if (Math.hypot(dx, dy) < orb.r + 12) {
+                damagePlayer(false);
+                em.orbs.splice(j, 1);
+                continue;
+              }
+              if (orb.life <= 0) em.orbs.splice(j, 1);
+            }
+          }
+
+          // 13. Lobby Doors Interaction
+          if (state.sceneId === 0 && input.enterPressed) {
+            for (let i = 0; i < st.doors.length; i++) {
+              const d = st.doors[i];
+              if (rectsOverlap(player, d)) {
+                if (isDoorUnlocked(d.id)) {
+                  audio.sfxDoor();
+                  enterScene(d.id, false);
+                  return;
+                } else {
+                  audio.sfxHurt();
+                  addFloatText(d.x + d.w / 2, d.y - 18, "Kumpulkan 5 Kunci dulu! 🔒", "#f87171");
+                }
+              }
+            }
+          }
+
+          // 14. Key & Exit Door in Levels 1..5
+          if (state.sceneId >= 1 && state.sceneId <= 5) {
+            if (st.key && !st.key.collected) {
+              const dx = player.x + player.w / 2 - st.key.x;
+              const dy = player.y + player.h / 2 - st.key.y;
+              if (Math.hypot(dx, dy) < 34) {
+                st.key.collected = true;
+                player.hasKey = true;
+                player.keyTrailX = st.key.x;
+                player.keyTrailY = st.key.y;
+                audio.sfxKey();
+                addFloatText(st.key.x, st.key.y - 18, "🔑 KUNCI DIDAPAT!", "#fbbf24");
+                addParticles(st.key.x, st.key.y, "#fbbf24", 16);
+              }
+            }
+            if (player.hasKey) {
+              const targetX = player.x + (player.facing === 1 ? -24 : player.w + 24);
+              const targetY = player.y + 8 + Math.sin(state.elapsed * 6) * 4;
+              player.keyTrailX += (targetX - player.keyTrailX) * Math.min(1, dt * 8);
+              player.keyTrailY += (targetY - player.keyTrailY) * Math.min(1, dt * 8);
+            }
+
+            if (st.exitDoor && rectsOverlap(player, st.exitDoor)) {
+              if (player.hasKey) {
+                state.keysCollected[state.sceneId - 1] = true;
+                audio.sfxDoor();
+                enterScene(0, true);
+                return;
+              } else if (input.enterPressed) {
+                addFloatText(st.exitDoor.x + 28, st.exitDoor.y - 12, "Ambil Kunci Emas dulu! 🔑", "#fbbf24");
+              }
+            }
+          }
+
+          // 15. Graduation Stage (Level 6)
+          if (state.sceneId === 6) {
+            for (let i = 0; i < state.confetti.length; i++) {
+              const c = state.confetti[i];
+              c.y += c.vy * dt;
+              c.x += c.vx * dt;
+              c.rot += dt * 4;
+              if (c.y > H + 10) {
+                c.y = -10;
+                c.x = Math.random() * W;
+              }
+            }
+            if (st.trophy) {
+              const dx = player.x + player.w / 2 - st.trophy.x;
+              const dy = player.y + player.h / 2 - st.trophy.y;
+              if (Math.hypot(dx, dy) < st.trophy.r + 22) {
+                state.mode = "win";
+                audio.sfxWin();
+                const info = getIpkInfo(state.elapsed);
+                winIpk.textContent = "IPK " + info.ipk;
+                winPredikat.textContent = info.predikat;
+                winPredikat.style.background = info.color;
+                winTime.textContent = formatTime(state.elapsed);
+                winOverlay.classList.remove("hidden");
+              }
+            }
+          }
+
+          // 16. Smooth Camera
+          const targetCam = Math.max(0, Math.min(st.width - W, player.x - W * 0.36));
+          state.camX += (targetCam - state.camX) * Math.min(1, dt * 7);
+
+          // 17. Particles & Floating Text
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const p = state.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 320 * dt;
+            p.life -= dt;
+            if (p.life <= 0) state.particles.splice(i, 1);
+          }
+          for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+            const ft = state.floatTexts[i];
+            ft.y += ft.vy * dt;
+            ft.alpha -= dt * 0.85;
+            if (ft.alpha <= 0) state.floatTexts.splice(i, 1);
+          }
+
+          input.jumpPressed = false;
+          input.enterPressed = false;
+
+          updateHUD();
+        }
+
+        /* =====================================================================
+           8. RENDERING
+           ===================================================================== */
+        function drawLobbyBackground() {
+          // Bright tiled campus atrium
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+          ctx.lineWidth = 1;
+          for (let x = 0; x < W; x += 48) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, H);
+            ctx.stroke();
+          }
+          for (let y = 0; y < H; y += 48) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+          }
+
+          // Campus pillars
+          ctx.fillStyle = "#e2e8f0";
+          [145, 380, 580, 795].forEach(function (px) {
+            ctx.fillRect(px, 0, 26, 480);
+          });
+
+          // Large windows showing blue sky & trees
+          [72, 305, 540, 790].forEach(function (wx) {
+            ctx.fillStyle = "#bae6fd";
+            ctx.fillRect(wx, 48, 92, 108);
+            ctx.fillStyle = "#86efac";
+            ctx.beginPath();
+            ctx.arc(wx + 24, 144, 20, 0, Math.PI * 2);
+            ctx.arc(wx + 66, 140, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(wx, 48, 92, 108);
+          });
+
+          // Potted plants
+          [165, 610, 815].forEach(function (px) {
+            ctx.fillStyle = "#b45309";
+            ctx.fillRect(px, 454, 22, 26);
+            ctx.fillStyle = "#16a34a";
+            ctx.beginPath();
+            ctx.arc(px + 11, 444, 15, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Top banner
+          const nextIdx = state.keysCollected.indexOf(false);
+          const bannerText = nextIdx === -1
+            ? "✨ Semua 5 Kunci terkumpul! Naik ke Lantai Atas & masuk PINTU WISUDA! 🎓"
+            : "👉 Tujuan Berikutnya: Masuk ke Pintu " + LEVEL_META[nextIdx].short;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+          ctx.beginPath();
+          ctx.roundRect(W / 2 - 260, 12, 520, 28, 14);
+          ctx.fill();
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "700 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(bannerText, W / 2, 31);
+        }
+
+        function drawLevelBackground(id) {
+          if (id === 1) {
+            ctx.fillStyle = "#fef3c7";
+            ctx.fillRect(0, 0, W, H);
+            for (let i = 0; i < 6; i++) {
+              const bx = ((i * 220 - state.camX * 0.22) % (W + 220) + (W + 220)) % (W + 220) - 110;
+              ctx.fillStyle = "#fde68a";
+              ctx.fillRect(bx, 110, 110, 360);
+              ctx.fillStyle = "#f59e0b";
+              for (let r = 0; r < 5; r++) ctx.fillRect(bx + 10, 140 + r * 60, 90, 10);
+            }
+          } else if (id === 2) {
+            ctx.fillStyle = "#d1fae5";
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = "rgba(13, 148, 136, 0.14)";
+            ctx.lineWidth = 1;
+            for (let x = -(state.camX * 0.3) % 40; x < W; x += 40) {
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, H);
+              ctx.stroke();
+            }
+            for (let y = 0; y < H; y += 40) {
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(W, y);
+              ctx.stroke();
+            }
+          } else if (id === 3) {
+            ctx.fillStyle = "#dbeafe";
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = "rgba(37, 99, 235, 0.16)";
+            ctx.lineWidth = 1.2;
+            for (let x = -(state.camX * 0.3) % 48; x < W; x += 48) {
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, H);
+              ctx.stroke();
+            }
+            for (let y = 0; y < H; y += 48) {
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(W, y);
+              ctx.stroke();
+            }
+          } else if (id === 4) {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, "#fee2e2");
+            g.addColorStop(1, "#ffedd5");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+          } else if (id === 5) {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, "#1e293b");
+            g.addColorStop(1, "#0f172a");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
+            for (let i = 0; i < 6; i++) {
+              const px = ((i * 210 - state.camX * 0.2) % (W + 210) + (W + 210)) % (W + 210) - 60;
+              ctx.fillRect(px, 0, 40, H);
+            }
+          } else if (id === 6) {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, "#1e1b4b");
+            g.addColorStop(1, "#312e81");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "800 30px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🎓 SELAMAT WISUDA SARJANA! 🎓", W / 2, 95);
           }
         }
-      }
 
-      // 14. Panggung Wisuda (Level 6)
-      if (game.sceneId === 6) {
-        for (const c of game.confetti) {
-          c.y += c.vy * dt;
-          c.x += c.vx * dt;
-          c.rot += dt * 4;
-          if (c.y > H + 10) { c.y = -10; c.x = Math.random() * W; }
-        }
-        const tr = st.trophy;
-        const dx = (player.x + player.w / 2) - tr.x;
-        const dy = (player.y + player.h / 2) - tr.y;
-        if (Math.hypot(dx, dy) < tr.r + 22) {
-          game.status = "win";
-          audio.sfxWin();
-          const info = getIpkInfo(game.elapsed);
-          winIpk.textContent = `IPK ${info.ipk}`;
-          winPredikat.textContent = info.predikat;
-          winPredikat.style.background = info.color;
-          winTime.textContent = formatTime(game.elapsed);
-          winHits.textContent = `${game.totalHits}x`;
-          winOverlay.classList.remove("hidden");
-        }
-      }
+        function drawDoor(d, isExit) {
+          const unlocked = isExit ? player.hasKey : isDoorUnlocked(d.id);
+          const cleared = !isExit && d.id <= 5 && state.keysCollected[d.id - 1];
 
-      // 15. Update Kamera Smooth Follow
-      const targetCam = Math.max(0, Math.min(st.width - W, player.x - W * 0.36));
-      game.camX += (targetCam - game.camX) * Math.min(1, dt * 7);
-
-      // 16. Update Partikel & Teks Mengambang
-      for (let i = game.particles.length - 1; i >= 0; i--) {
-        const p = game.particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 320 * dt;
-        p.life -= dt;
-        if (p.life <= 0) game.particles.splice(i, 1);
-      }
-      for (let i = game.floatTexts.length - 1; i >= 0; i--) {
-        const ft = game.floatTexts[i];
-        ft.y += ft.vy * dt;
-        ft.alpha -= dt * 0.9;
-        if (ft.alpha <= 0) game.floatTexts.splice(i, 1);
-      }
-
-      // Reset one-shot input
-      keys.jumpPressed = false;
-      keys.enterPressed = false;
-
-      updateHUD();
-    }
-
-    /* =========================================================================
-       8. RENDERING VISUAL (LOBI KAMPUS, 5 LEVEL, PANGGUNG WISUDA, KARAKTER)
-       ========================================================================= */
-    function drawLobbyBackground() {
-      // Dinding Atrium Kampus hangat (krem cerah)
-      ctx.fillStyle = "#fef9ee";
-      ctx.fillRect(0, 0, W, H);
-
-      // Jendela besar kampus menampilkan langit & pepohonan
-      const winPositions = [80, 320, 560, 800];
-      winPositions.forEach(wx => {
-        ctx.fillStyle = "#bae6fd";
-        ctx.fillRect(wx, 45, 95, 115);
-        // Pohon di luar jendela
-        ctx.fillStyle = "#86efac";
-        ctx.beginPath();
-        ctx.arc(wx + 25, 145, 22, 0, Math.PI * 2);
-        ctx.arc(wx + 68, 142, 26, 0, Math.PI * 2);
-        ctx.fill();
-        // Bingkai jendela
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(wx, 45, 95, 115);
-        ctx.beginPath();
-        ctx.moveTo(wx + 47.5, 45); ctx.lineTo(wx + 47.5, 160);
-        ctx.moveTo(wx, 102); ctx.lineTo(wx + 95, 102);
-        ctx.stroke();
-      });
-
-      // Papan Pengumuman Skripsi di lantai dasar
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(320, 340, 105, 68);
-      ctx.fillStyle = "#fef3c7";
-      ctx.fillRect(326, 346, 93, 56);
-      ctx.fillStyle = "#1e293b";
-      ctx.font = "700 9px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("PAPAN SKRIPSI", 372, 360);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(334, 366, 26, 26);
-      ctx.fillStyle = "#3b82f6";
-      ctx.fillRect(366, 366, 42, 12);
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(366, 382, 34, 10);
-
-      // Tanaman pot hias
-      [155, 610, 805].forEach(px => {
-        ctx.fillStyle = "#b45309";
-        ctx.fillRect(px, 454, 24, 26);
-        ctx.fillStyle = "#16a34a";
-        ctx.beginPath();
-        ctx.arc(px + 12, 444, 16, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Panduan pintu berikutnya di bagian atas lobi
-      const nextIdx = game.keysCollected.findIndex(k => !k);
-      const guideMsg = nextIdx === -1
-        ? "✨ Semua 5 Kunci terkumpul! Naik ke Lantai Atas & buka PINTU WISUDA! 🎓"
-        : `👉 Tujuan Berikutnya: Masuk ke Pintu ${LEVEL_META[nextIdx].name}`;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
-      ctx.beginPath();
-      ctx.roundRect(W / 2 - 250, 12, 500, 28, 14);
-      ctx.fill();
-      ctx.fillStyle = "#fde68a";
-      ctx.font = "600 13px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(guideMsg, W / 2, 31);
-    }
-
-    function drawLevelBackground(id) {
-      if (id === 1) {
-        // Perpustakaan hangat
-        ctx.fillStyle = "#fef3c7";
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "#fde68a";
-        for (let i = 0; i < 6; i++) {
-          const bx = ((i * 220 - game.camX * 0.25) % (W + 220) + (W + 220)) % (W + 220) - 110;
-          ctx.fillRect(bx, 110, 110, 360);
-          ctx.fillStyle = "#f59e0b";
-          for (let r = 0; r < 5; r++) ctx.fillRect(bx + 10, 140 + r * 60, 90, 10);
-          ctx.fillStyle = "#fde68a";
-        }
-      } else if (id === 2) {
-        // Lab Kampus mint/teal
-        ctx.fillStyle = "#ccfbf1";
-        ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(13, 148, 136, 0.14)";
-        ctx.lineWidth = 1;
-        for (let x = -(game.camX * 0.3) % 40; x < W; x += 40) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-        }
-        for (let y = 0; y < H; y += 40) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-        }
-      } else if (id === 3) {
-        // Lab Komputer neon Geometry Dash
-        ctx.fillStyle = "#1e1b4b";
-        ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(99, 102, 241, 0.24)";
-        ctx.lineWidth = 1.5;
-        for (let x = -(game.camX * 0.35) % 48; x < W; x += 48) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-        }
-        for (let y = 0; y < H; y += 48) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-        }
-      } else if (id === 4) {
-        // Ruang Dosen sunset amber
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, "#fed7aa");
-        g.addColorStop(1, "#ffedd5");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-      } else if (id === 5) {
-        // Auditorium Sidang Royal Navy & Gold
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, "#0f172a");
-        g.addColorStop(1, "#1e293b");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-        // Pilar emas samar
-        ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
-        for (let i = 0; i < 6; i++) {
-          const px = ((i * 210 - game.camX * 0.2) % (W + 210) + (W + 210)) % (W + 210) - 60;
-          ctx.fillRect(px, 0, 42, H);
-        }
-      } else if (id === 6) {
-        // Panggung Wisuda
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, "#1e1b4b");
-        g.addColorStop(1, "#312e81");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-
-        // Banner Wisuda
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "700 32px Fredoka, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("🎓 SELAMAT WISUDA SARJANA! 🎓", W / 2, 95);
-
-        // Siluet penonton bersorak
-        ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
-        for (let i = 0; i < 16; i++) {
-          const sx = 30 + i * 60;
-          const jump = Math.abs(Math.sin(game.elapsed * 5 + i)) * 10;
+          ctx.fillStyle = d.isWisuda ? "#1e3a8a" : (isExit ? "#15803d" : "#78350f");
           ctx.beginPath();
-          ctx.arc(sx, 430 - jump, 14, 0, Math.PI * 2);
+          ctx.roundRect(d.x, d.y, d.w, d.h, [10, 10, 0, 0]);
           ctx.fill();
-          ctx.fillRect(sx - 12, 444 - jump, 24, 30);
-        }
-      }
-    }
 
-    function drawDoor(d, isExit = false) {
-      const unlocked = isExit ? player.hasKey : isDoorUnlocked(d.id);
-      const cleared = !isExit && d.id <= 5 && game.keysCollected[d.id - 1];
-
-      // Bingkai Pintu
-      ctx.fillStyle = d.isWisuda ? "#1e3a8a" : (isExit ? "#15803d" : "#78350f");
-      ctx.beginPath();
-      ctx.roundRect(d.x, d.y, d.w, d.h, [10, 10, 0, 0]);
-      ctx.fill();
-
-      // Daun Pintu
-      ctx.fillStyle = d.isWisuda
-        ? (unlocked ? "#fbbf24" : "#334155")
-        : (unlocked ? (isExit ? "#22c55e" : "#d97706") : "#64748b");
-      ctx.beginPath();
-      ctx.roundRect(d.x + 6, d.y + 6, d.w - 12, d.h - 6, [7, 7, 0, 0]);
-      ctx.fill();
-
-      // Gagang Pintu
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(d.x + d.w - 14, d.y + d.h * 0.55, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 5 Slot Kunci di atas Pintu Wisuda
-      if (d.isWisuda) {
-        for (let i = 0; i < 5; i++) {
-          ctx.fillStyle = game.keysCollected[i] ? "#fbbf24" : "#475569";
+          ctx.fillStyle = d.isWisuda
+            ? (unlocked ? "#fbbf24" : "#475569")
+            : (unlocked ? (isExit ? "#22c55e" : "#d97706") : "#64748b");
           ctx.beginPath();
-          ctx.arc(d.x + 12 + i * 12, d.y - 10, 4.5, 0, Math.PI * 2);
+          ctx.roundRect(d.x + 6, d.y + 6, d.w - 12, d.h - 6, [7, 7, 0, 0]);
           ctx.fill();
-        }
-      }
 
-      // Papan Nama Pintu
-      const label = isExit ? "Pintu Keluar (Lobi)" : d.label;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-      const tw = Math.max(88, label.length * 6.8 + 14);
-      ctx.beginPath();
-      ctx.roundRect(d.x + d.w / 2 - tw / 2, d.y - (d.isWisuda ? 38 : 26), tw, 20, 6);
-      ctx.fill();
-      ctx.fillStyle = d.isWisuda ? "#fde047" : "#ffffff";
-      ctx.font = "700 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(label, d.x + d.w / 2, d.y - (d.isWisuda ? 24 : 12));
-
-      // Ikon Status (Gembok / Centang / Panah)
-      ctx.font = "16px Arial";
-      if (cleared) {
-        ctx.fillText("✅", d.x + d.w / 2, d.y + 30);
-      } else if (!unlocked) {
-        ctx.fillText("🔒", d.x + d.w / 2, d.y + 30);
-      } else {
-        const bob = Math.sin(game.elapsed * 5) * 4;
-        ctx.fillText("⬇️", d.x + d.w / 2, d.y - (d.isWisuda ? 46 : 34) + bob);
-      }
-
-      // Prompt masuk saat pemain berdiri di depan pintu
-      if (!isExit && unlocked && rectsOverlap(player, d)) {
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath();
-        ctx.roundRect(d.x + d.w / 2 - 58, d.y + d.h + 6, 116, 22, 6);
-        ctx.fill();
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "700 11px Inter, sans-serif";
-        ctx.fillText("[W / ↑ / E] Masuk", d.x + d.w / 2, d.y + d.h + 21);
-      }
-    }
-
-    function drawPlayer() {
-      // Berkedip saat invulnerable
-      if (player.invuln > 0 && Math.floor(player.invuln * 16) % 2 === 0) return;
-
-      const cx = player.x + player.w / 2;
-      const by = player.y + player.h;
-
-      ctx.save();
-      ctx.translate(cx, by);
-      ctx.scale(player.squashX, player.squashY);
-
-      // Tas Ransel di belakang
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.roundRect(player.facing === 1 ? -19 : 7, -26, 12, 18, 4);
-      ctx.fill();
-
-      // Kaki kecil
-      const leg = player.onGround && Math.abs(player.vx) > 20 ? Math.sin(player.walkPhase) * 4 : 0;
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(-10, -8 + leg * 0.4, 7, 8);
-      ctx.fillRect(3, -8 - leg * 0.4, 7, 8);
-
-      // Badan (Jaket Almamater Biru)
-      ctx.fillStyle = "#2563eb";
-      ctx.beginPath();
-      ctx.roundRect(-14, -28, 28, 22, 7);
-      ctx.fill();
-
-      // Kepala (Pico Park cute blocky/rounded)
-      ctx.fillStyle = "#fed7aa";
-      ctx.beginPath();
-      ctx.roundRect(-13, -44, 26, 20, 8);
-      ctx.fill();
-
-      // Rambut atau Topi Toga Wisuda (di Level 6!)
-      if (game.sceneId === 6) {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(-15, -47, 30, 5);
-        ctx.beginPath();
-        ctx.moveTo(0, -54); ctx.lineTo(18, -47); ctx.lineTo(0, -42); ctx.lineTo(-18, -47);
-        ctx.closePath();
-        ctx.fill();
-        // Tali rumbai emas toga
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(14, -46); ctx.lineTo(17, -37); ctx.stroke();
-      } else {
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath();
-        ctx.roundRect(-14, -46, 28, 8, [7, 7, 2, 2]);
-        ctx.fill();
-      }
-
-      // Mata ekspresif menghadap arah gerak
-      const eyeOffset = player.facing * 3.5;
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(-4 + eyeOffset, -33, 2.3, 0, Math.PI * 2);
-      ctx.arc(5 + eyeOffset, -33, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function render() {
-      ctx.save();
-      if (game.shake > 0) {
-        ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
-      }
-
-      // 1. Latar Belakang
-      if (game.sceneId === 0) drawLobbyBackground();
-      else drawLevelBackground(game.sceneId);
-
-      // Mulai transformasi kamera
-      ctx.save();
-      ctx.translate(-Math.floor(game.camX), 0);
-
-      const st = game.stage;
-
-      // 2. Platform Statis
-      for (const p of st.platforms) {
-        if (p.style === "carpet") {
-          ctx.fillStyle = "#b91c1c";
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = "#fbbf24";
-          ctx.fillRect(p.x, p.y, p.w, 6);
-        } else if (p.style === "stage") {
-          ctx.fillStyle = "#78350f";
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = "#fbbf24";
-          ctx.fillRect(p.x, p.y, p.w, 5);
-        } else if (p.style === "wood" || p.style === "balcony") {
-          ctx.fillStyle = "#b45309";
-          ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 6); ctx.fill();
-          ctx.fillStyle = "#d97706";
-          ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 5);
-        } else {
-          ctx.fillStyle = game.sceneId === 3 ? "#312e81" : (game.sceneId === 5 ? "#334155" : "#475569");
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = game.sceneId === 3 ? "#6366f1" : (game.sceneId === 5 ? "#fbbf24" : "#94a3b8");
-          ctx.fillRect(p.x, p.y, p.w, 6);
-        }
-      }
-
-      // 3. Moving Platforms ("Troli Lab")
-      for (const mp of st.movingPlatforms) {
-        ctx.fillStyle = "#0d9488";
-        ctx.beginPath(); ctx.roundRect(mp.x, mp.y, mp.w, mp.h, 8); ctx.fill();
-        ctx.fillStyle = "#2dd4bf";
-        ctx.beginPath(); ctx.roundRect(mp.x + 5, mp.y + 2, mp.w - 10, 5, 3); ctx.fill();
-      }
-
-      // 4. Blinking Platforms ("WiFi Putus-Nyambung")
-      for (const bp of st.blinkPlatforms) {
-        const phase = ((game.elapsed + bp.offset) % bp.period) / bp.period;
-        if (phase < 0.65) {
-          const warn = phase > 0.45 && Math.floor(game.elapsed * 16) % 2 === 0;
-          ctx.fillStyle = warn ? "#f43f5e" : "#38bdf8";
-          ctx.beginPath(); ctx.roundRect(bp.x, bp.y, bp.w, bp.h, 6); ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 10px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("📶 WiFi", bp.x + bp.w / 2, bp.y + 14);
-        } else {
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-          ctx.setLineDash([5, 5]);
-          ctx.strokeRect(bp.x, bp.y, bp.w, bp.h);
-          ctx.setLineDash([]);
-        }
-      }
-
-      // 5. Bounce Pads ("Ide Brilian")
-      for (const bp of st.bouncePads) {
-        ctx.fillStyle = "#f59e0b";
-        ctx.beginPath(); ctx.roundRect(bp.x, bp.y, bp.w, bp.h, 5); ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.fillRect(bp.x + 4, bp.y + 2, bp.w - 8, 5);
-      }
-
-      // 6. Checkpoints
-      for (const cp of st.checkpoints) {
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillRect(cp.x, cp.y, 4, 48);
-        ctx.fillStyle = cp.reached ? "#22c55e" : "#ef4444";
-        ctx.beginPath();
-        ctx.moveTo(cp.x + 4, cp.y);
-        ctx.lineTo(cp.x + 28, cp.y + 10);
-        ctx.lineTo(cp.x + 4, cp.y + 20);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // 7. Spikes (Geometry Dash style)
-      for (const sp of st.spikes) {
-        for (let i = 0; i < sp.count; i++) {
-          const sx = sp.x + i * 26;
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.moveTo(sx, sp.y + 24);
-          ctx.lineTo(sx + 13, sp.y);
-          ctx.lineTo(sx + 26, sp.y + 24);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
-      }
-
-      // 8. Patrols ("Responden Kabur")
-      for (const pt of st.patrols) {
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath(); ctx.roundRect(pt.x, pt.y, pt.w, pt.h, 6); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(pt.x + 6, pt.y + 8, 6, 6);
-        ctx.fillRect(pt.x + 20, pt.y + 8, 6, 6);
-      }
-
-      // 9. Falling Hazards ("Coretan Revisi")
-      for (const fh of st.fallingHazards) {
-        if (fh.state === "warn") {
-          ctx.fillStyle = "#ef4444";
-          ctx.font = "700 26px Fredoka, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("❗", fh.x + fh.w / 2, 34);
-        } else if (fh.state === "fall") {
-          ctx.fillStyle = "#dc2626";
-          ctx.beginPath(); ctx.roundRect(fh.x, fh.y, fh.w, fh.h, 6); ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 14px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("REV", fh.x + fh.w / 2, fh.y + 22);
-        }
-      }
-
-      // 10. Rotating Saws ("Deadline")
-      for (const s of st.saws) {
-        ctx.save();
-        ctx.translate(s.cx, s.cy);
-        ctx.rotate(s.angle);
-        ctx.fillStyle = "#ef4444";
-        for (let i = 0; i < 8; i++) {
-          ctx.rotate(Math.PI / 4);
-          ctx.beginPath();
-          ctx.moveTo(-6, -s.r + 4);
-          ctx.lineTo(0, -s.r - 6);
-          ctx.lineTo(6, -s.r + 4);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.beginPath();
-        ctx.arc(0, 0, s.r - 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#1e293b";
-        ctx.fill();
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 11. Energy Orb Emitters ("Pertanyaan Penguji")
-      for (const em of st.emitters) {
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath(); ctx.roundRect(em.x - 14, em.y - 16, 28, 32, 6); ctx.fill();
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "700 14px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("?", em.x, em.y + 5);
-
-        for (const orb of em.orbs) {
-          ctx.fillStyle = "#f43f5e";
-          ctx.beginPath(); ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = "#fef08a";
-          ctx.beginPath(); ctx.arc(orb.x, orb.y, orb.r * 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.arc(d.x + d.w - 14, d.y + d.h * 0.55, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (d.isWisuda) {
+            for (let i = 0; i < 5; i++) {
+              ctx.fillStyle = state.keysCollected[i] ? "#fbbf24" : "#475569";
+              ctx.beginPath();
+              ctx.arc(d.x + 12 + i * 12, d.y - 10, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          const label = isExit ? "Pintu Keluar" : d.label;
+          const tw = Math.max(84, label.length * 6.8 + 14);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.beginPath();
+          ctx.roundRect(d.x + d.w / 2 - tw / 2, d.y - (d.isWisuda ? 38 : 26), tw, 20, 6);
+          ctx.fill();
+          ctx.fillStyle = d.isWisuda ? "#fde047" : "#ffffff";
+          ctx.font = "700 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(label, d.x + d.w / 2, d.y - (d.isWisuda ? 24 : 12));
+
+          ctx.font = "16px sans-serif";
+          if (cleared) {
+            ctx.fillText("✅", d.x + d.w / 2, d.y + 32);
+          } else if (!unlocked) {
+            ctx.fillText("🔒", d.x + d.w / 2, d.y + 32);
+          }
+
+          if (!isExit && rectsOverlap(player, d)) {
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.roundRect(d.x + d.w / 2 - 52, d.y + d.h + 6, 104, 22, 6);
+            ctx.fill();
+            ctx.fillStyle = unlocked ? "#38bdf8" : "#f87171";
+            ctx.font = "700 11px sans-serif";
+            ctx.fillText(unlocked ? "[E] / Masuk" : "Terkunci", d.x + d.w / 2, d.y + d.h + 21);
+          }
         }
-      }
 
-      // 12. Pintu di Lobi atau Pintu Keluar Level
-      if (game.sceneId === 0) {
-        for (const d of st.doors) drawDoor(d, false);
-      } else if (st.exitDoor) {
-        drawDoor(st.exitDoor, true);
-      }
+        function drawPlayer() {
+          if (player.invuln > 0 && Math.floor(player.invuln * 16) % 2 === 0) return;
 
-      // 13. Kunci Emas (belum diambil atau mengikuti pemain)
-      if (st.key && !st.key.collected) {
-        const ky = st.key.y + Math.sin(game.elapsed * 5) * 5;
-        ctx.font = "28px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("🔑", st.key.x, ky + 10);
-      }
-      if (player.hasKey) {
-        ctx.font = "24px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("🔑", player.keyTrailX, player.keyTrailY + 8);
-      }
+          const cx = player.x + player.w / 2;
+          const by = player.y + player.h;
 
-      // 14. Trofi / Ijazah Wisuda (Level 6)
-      if (game.sceneId === 6 && st.trophy) {
-        const ty = st.trophy.y + Math.sin(game.elapsed * 4) * 6;
-        ctx.font = "44px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("🏆", st.trophy.x, ty + 14);
-        ctx.fillStyle = "#fde047";
-        ctx.font = "700 13px Inter, sans-serif";
-        ctx.fillText("Sentuh untuk Wisuda!", st.trophy.x, ty - 28);
-      }
-
-      // 15. Karakter Mahasiswa
-      drawPlayer();
-
-      // 16. Partikel & Teks Mengambang
-      for (const p of game.particles) {
-        ctx.globalAlpha = Math.max(0, p.life * 1.5);
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.font = "700 15px Fredoka, sans-serif";
-      ctx.textAlign = "center";
-      for (const ft of game.floatTexts) {
-        ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = "#0f172a";
-        ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.restore(); // end camera transform
-
-      // Confetti di Panggung Wisuda (screen-space)
-      if (game.sceneId === 6) {
-        for (const c of game.confetti) {
           ctx.save();
-          ctx.translate(c.x, c.y);
-          ctx.rotate(c.rot);
-          ctx.fillStyle = c.color;
-          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.translate(cx, by);
+
+          // Backpack
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.roundRect(player.facing === 1 ? -19 : 7, -26, 12, 18, 4);
+          ctx.fill();
+
+          // Legs
+          const leg = player.onGround && Math.abs(player.vx) > 10 ? Math.sin(player.walkPhase) * 4 : 0;
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(-10, -8 + leg * 0.4, 7, 8);
+          ctx.fillRect(3, -8 - leg * 0.4, 7, 8);
+
+          // Body (campus jacket)
+          ctx.fillStyle = "#2563eb";
+          ctx.beginPath();
+          ctx.roundRect(-14, -28, 28, 22, 7);
+          ctx.fill();
+
+          // Head
+          ctx.fillStyle = "#fed7aa";
+          ctx.beginPath();
+          ctx.roundRect(-13, -44, 26, 20, 8);
+          ctx.fill();
+
+          // Hair or Graduation Cap
+          if (state.sceneId === 6) {
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(-15, -47, 30, 5);
+            ctx.beginPath();
+            ctx.moveTo(0, -54);
+            ctx.lineTo(18, -47);
+            ctx.lineTo(0, -42);
+            ctx.lineTo(-18, -47);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(14, -46);
+            ctx.lineTo(17, -37);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.roundRect(-14, -46, 28, 8, [7, 7, 2, 2]);
+            ctx.fill();
+          }
+
+          // Eyes
+          const eyeOff = player.facing * 3.5;
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(-4 + eyeOff, -33, 2.3, 0, Math.PI * 2);
+          ctx.arc(5 + eyeOff, -33, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+
           ctx.restore();
         }
+
+        function render() {
+          ctx.save();
+          if (state.shake > 0) {
+            ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+          }
+
+          if (state.sceneId === 0) drawLobbyBackground();
+          else drawLevelBackground(state.sceneId);
+
+          ctx.save();
+          ctx.translate(-Math.floor(state.camX), 0);
+
+          const st = state.stage;
+
+          // Static platforms
+          for (let i = 0; i < st.platforms.length; i++) {
+            const p = st.platforms[i];
+            if (p.style === "carpet") {
+              ctx.fillStyle = "#b91c1c";
+              ctx.fillRect(p.x, p.y, p.w, p.h);
+              ctx.fillStyle = "#fbbf24";
+              ctx.fillRect(p.x, p.y, p.w, 6);
+            } else if (p.style === "stage") {
+              ctx.fillStyle = "#78350f";
+              ctx.fillRect(p.x, p.y, p.w, p.h);
+              ctx.fillStyle = "#fbbf24";
+              ctx.fillRect(p.x, p.y, p.w, 5);
+            } else if (p.style === "stair" || p.style === "balcony") {
+              ctx.fillStyle = "#b45309";
+              ctx.beginPath();
+              ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+              ctx.fill();
+              ctx.fillStyle = "#d97706";
+              ctx.fillRect(p.x + 4, p.y + 2, p.w - 8, 5);
+            } else {
+              ctx.fillStyle = "#475569";
+              ctx.fillRect(p.x, p.y, p.w, p.h);
+              ctx.fillStyle = "#94a3b8";
+              ctx.fillRect(p.x, p.y, p.w, 6);
+            }
+          }
+
+          // Moving platforms (teal)
+          for (let i = 0; i < st.movingPlatforms.length; i++) {
+            const mp = st.movingPlatforms[i];
+            ctx.fillStyle = "#0d9488";
+            ctx.beginPath();
+            ctx.roundRect(mp.x, mp.y, mp.w, mp.h, 8);
+            ctx.fill();
+            ctx.fillStyle = "#2dd4bf";
+            ctx.beginPath();
+            ctx.roundRect(mp.x + 5, mp.y + 2, mp.w - 10, 5, 3);
+            ctx.fill();
+          }
+
+          // Blinking WiFi platforms
+          for (let i = 0; i < st.blinkPlatforms.length; i++) {
+            const bp = st.blinkPlatforms[i];
+            const phase = ((state.elapsed + bp.offset) % bp.period) / bp.period;
+            if (phase < 0.65) {
+              const warn = phase > 0.45 && Math.floor(state.elapsed * 16) % 2 === 0;
+              ctx.fillStyle = warn ? "#f43f5e" : "#2563eb";
+              ctx.beginPath();
+              ctx.roundRect(bp.x, bp.y, bp.w, bp.h, 6);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "700 10px sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("📶 WiFi", bp.x + bp.w / 2, bp.y + 14);
+            } else {
+              ctx.strokeStyle = "rgba(37, 99, 235, 0.35)";
+              ctx.setLineDash([5, 5]);
+              ctx.strokeRect(bp.x, bp.y, bp.w, bp.h);
+              ctx.setLineDash([]);
+            }
+          }
+
+          // Checkpoints
+          for (let i = 0; i < st.checkpoints.length; i++) {
+            const cp = st.checkpoints[i];
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillRect(cp.x, cp.y, 4, 48);
+            ctx.fillStyle = cp.reached ? "#22c55e" : "#ef4444";
+            ctx.beginPath();
+            ctx.moveTo(cp.x + 4, cp.y);
+            ctx.lineTo(cp.x + 28, cp.y + 10);
+            ctx.lineTo(cp.x + 4, cp.y + 20);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Spikes
+          for (let i = 0; i < st.spikes.length; i++) {
+            const sp = st.spikes[i];
+            for (let j = 0; j < sp.count; j++) {
+              const sx = sp.x + j * 26;
+              ctx.fillStyle = "#ef4444";
+              ctx.beginPath();
+              ctx.moveTo(sx, sp.y + 24);
+              ctx.lineTo(sx + 13, sp.y);
+              ctx.lineTo(sx + 26, sp.y + 24);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+
+          // Patrolling enemies
+          for (let i = 0; i < st.patrols.length; i++) {
+            const pt = st.patrols[i];
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.roundRect(pt.x, pt.y, pt.w, pt.h, 6);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(pt.x + 6, pt.y + 8, 6, 6);
+            ctx.fillRect(pt.x + 20, pt.y + 8, 6, 6);
+          }
+
+          // Falling revision notes
+          for (let i = 0; i < st.fallingHazards.length; i++) {
+            const fh = st.fallingHazards[i];
+            if (fh.state === "warn") {
+              ctx.fillStyle = "#ef4444";
+              ctx.font = "700 24px sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("❗", fh.x + fh.w / 2, 34);
+            } else if (fh.state === "fall") {
+              ctx.fillStyle = "#dc2626";
+              ctx.beginPath();
+              ctx.roundRect(fh.x, fh.y, fh.w, fh.h, 6);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "700 12px sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("REV", fh.x + fh.w / 2, fh.y + 22);
+            }
+          }
+
+          // Rotating saws
+          for (let i = 0; i < st.saws.length; i++) {
+            const sw = st.saws[i];
+            ctx.save();
+            ctx.translate(sw.cx, sw.cy);
+            ctx.rotate(sw.angle);
+            ctx.fillStyle = "#ef4444";
+            for (let t = 0; t < 8; t++) {
+              ctx.rotate(Math.PI / 4);
+              ctx.beginPath();
+              ctx.moveTo(-6, -sw.r + 4);
+              ctx.lineTo(0, -sw.r - 6);
+              ctx.lineTo(6, -sw.r + 4);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, sw.r - 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#1e293b";
+            ctx.fill();
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Question orb emitters
+          for (let i = 0; i < st.emitters.length; i++) {
+            const em = st.emitters[i];
+            ctx.fillStyle = "#fbbf24";
+            ctx.beginPath();
+            ctx.roundRect(em.x - 14, em.y - 16, 28, 32, 6);
+            ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "700 14px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("?", em.x, em.y + 5);
+            for (let j = 0; j < em.orbs.length; j++) {
+              const orb = em.orbs[j];
+              ctx.fillStyle = "#f43f5e";
+              ctx.beginPath();
+              ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#fef08a";
+              ctx.beginPath();
+              ctx.arc(orb.x, orb.y, orb.r * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Doors
+          if (state.sceneId === 0) {
+            for (let i = 0; i < st.doors.length; i++) {
+              drawDoor(st.doors[i], false);
+            }
+          } else if (st.exitDoor) {
+            drawDoor(st.exitDoor, true);
+          }
+
+          // Keys
+          if (st.key && !st.key.collected) {
+            const ky = st.key.y + Math.sin(state.elapsed * 5) * 5;
+            ctx.font = "28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🔑", st.key.x, ky + 10);
+          }
+          if (player.hasKey) {
+            ctx.font = "24px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🔑", player.keyTrailX, player.keyTrailY + 8);
+          }
+
+          // Graduation trophy
+          if (state.sceneId === 6 && st.trophy) {
+            const ty = st.trophy.y + Math.sin(state.elapsed * 4) * 6;
+            ctx.font = "44px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🏆", st.trophy.x, ty + 14);
+            ctx.fillStyle = "#fde047";
+            ctx.font = "700 13px sans-serif";
+            ctx.fillText("Sentuh untuk Wisuda!", st.trophy.x, ty - 28);
+          }
+
+          // Player
+          drawPlayer();
+
+          // Particles
+          for (let i = 0; i < state.particles.length; i++) {
+            const p = state.particles[i];
+            ctx.globalAlpha = Math.max(0, p.life * 1.5);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Float texts
+          ctx.font = "700 15px sans-serif";
+          ctx.textAlign = "center";
+          for (let i = 0; i < state.floatTexts.length; i++) {
+            const ft = state.floatTexts[i];
+            ctx.globalAlpha = Math.max(0, ft.alpha);
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = "#0f172a";
+            ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+          }
+          ctx.globalAlpha = 1;
+
+          ctx.restore();
+
+          // Confetti on graduation stage
+          if (state.sceneId === 6) {
+            for (let i = 0; i < state.confetti.length; i++) {
+              const c = state.confetti[i];
+              ctx.save();
+              ctx.translate(c.x, c.y);
+              ctx.rotate(c.rot);
+              ctx.fillStyle = c.color;
+              ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+              ctx.restore();
+            }
+          }
+
+          ctx.restore();
+        }
+
+        /* =====================================================================
+           9. MAIN LOOP (CLAMPED DT, SINGLE RAF GUARD)
+           ===================================================================== */
+        function loop(now) {
+          if (!state.lastFrameTime) state.lastFrameTime = now;
+          const dt = Math.min(Math.max((now - state.lastFrameTime) / 1000, 0), 0.033);
+          state.lastFrameTime = now;
+
+          update(dt);
+          render();
+          requestAnimationFrame(loop);
+        }
+
+        /* =====================================================================
+           10. EVENT LISTENERS (KEYBOARD, POINTER, BUTTONS)
+           ===================================================================== */
+        window.addEventListener("keydown", function (e) {
+          const k = e.key.toLowerCase();
+
+          if (state.mode === "title" && (k === "enter" || k === " ")) {
+            e.preventDefault();
+            startGame();
+            return;
+          }
+
+          if (k === "arrowleft" || k === "a") input.left = true;
+          if (k === "arrowright" || k === "d") input.right = true;
+
+          if (k === " " || k === "arrowup" || k === "w") {
+            e.preventDefault();
+            if (!input.jumpHeld) input.jumpPressed = true;
+            input.jumpHeld = true;
+            if (k === "arrowup" || k === "w") input.enterPressed = true;
+          }
+
+          if (k === "e" || k === "enter") {
+            input.enterPressed = true;
+          }
+
+          if (k === "p" || k === "escape") {
+            if (state.mode === "lobby" || state.mode === "level" || state.mode === "wisuda" || state.mode === "paused") {
+              togglePause();
+            }
+          }
+        });
+
+        window.addEventListener("keyup", function (e) {
+          const k = e.key.toLowerCase();
+          if (k === "arrowleft" || k === "a") input.left = false;
+          if (k === "arrowright" || k === "d") input.right = false;
+          if (k === " " || k === "arrowup" || k === "w") input.jumpHeld = false;
+        });
+
+        function bindControlButton(id, onDown, onUp) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const down = function (e) {
+            e.preventDefault();
+            el.classList.add("active");
+            onDown();
+          };
+          const up = function (e) {
+            e.preventDefault();
+            el.classList.remove("active");
+            if (onUp) onUp();
+          };
+          el.addEventListener("pointerdown", down);
+          el.addEventListener("pointerup", up);
+          el.addEventListener("pointercancel", up);
+          el.addEventListener("pointerleave", up);
+        }
+
+        bindControlButton("btn-left", function () { input.left = true; }, function () { input.left = false; });
+        bindControlButton("btn-right", function () { input.right = true; }, function () { input.right = false; });
+        bindControlButton("btn-jump", function () { input.jumpPressed = true; input.jumpHeld = true; }, function () { input.jumpHeld = false; });
+        bindControlButton("btn-enter", function () { input.enterPressed = true; }, null);
+
+        btnPlay.addEventListener("click", startGame);
+        btnPlayAgain.addEventListener("click", startGame);
+        btnResume.addEventListener("click", togglePause);
+        btnPauseRetry.addEventListener("click", retryCurrentLevel);
+        btnPauseLobby.addEventListener("click", returnToLobby);
+        btnGoRetry.addEventListener("click", retryCurrentLevel);
+        btnGoLobby.addEventListener("click", returnToLobby);
+
+        btnPause.addEventListener("click", function () {
+          if (state.mode === "lobby" || state.mode === "level" || state.mode === "wisuda" || state.mode === "paused") {
+            togglePause();
+          }
+        });
+
+        btnMusic.addEventListener("click", function () {
+          const muted = audio.toggleMute();
+          btnMusic.textContent = muted ? "🔇 Muted" : "🔊 Musik";
+          if (muted) btnMusic.classList.add("muted");
+          else btnMusic.classList.remove("muted");
+        });
+
+        // Initial static render behind title screen
+        updateHUD();
+        render();
       }
 
-      ctx.restore();
-    }
-
-    /* =========================================================================
-       9. GAME LOOP & EVENT LISTENERS
-       ========================================================================= */
-    function loop(ts) {
-      if (!game.lastTime) game.lastTime = ts;
-      const dt = Math.min(0.05, (ts - game.lastTime) / 1000);
-      game.lastTime = ts;
-
-      update(dt);
-      render();
-      requestAnimationFrame(loop);
-    }
-
-    // Keyboard
-    window.addEventListener("keydown", (e) => {
-      const k = e.key.toLowerCase();
-      if (k === "arrowleft" || k === "a") keys.left = true;
-      if (k === "arrowright" || k === "d") keys.right = true;
-      if (k === " " || k === "arrowup" || k === "w") {
-        e.preventDefault();
-        if (!keys.jumpHeld) keys.jumpPressed = true;
-        keys.jumpHeld = true;
-        if (k === "arrowup" || k === "w") keys.enterPressed = true;
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initGame);
+      } else {
+        initGame();
       }
-      if (k === "e" || k === "enter") keys.enterPressed = true;
-
-      if (k === "r" && (game.status === "dead" || (game.status === "playing" && game.sceneId >= 1 && game.sceneId <= 5))) {
-        retryCurrentLevel();
-      }
-      if (k === " " && game.status === "dead") {
-        retryCurrentLevel();
-      }
-      if ((k === "escape" || k === "p") && (game.status === "playing" || game.status === "paused")) {
-        togglePause();
-      }
-    });
-
-    window.addEventListener("keyup", (e) => {
-      const k = e.key.toLowerCase();
-      if (k === "arrowleft" || k === "a") keys.left = false;
-      if (k === "arrowright" || k === "d") keys.right = false;
-      if (k === " " || k === "arrowup" || k === "w") keys.jumpHeld = false;
-    });
-
-    // Touch / Click Buttons
-    function bindTouch(id, onDown, onUp) {
-      const el = document.getElementById(id);
-      const down = (e) => { e.preventDefault(); el.classList.add("active"); onDown(); };
-      const up = (e) => { e.preventDefault(); el.classList.remove("active"); if (onUp) onUp(); };
-      el.addEventListener("mousedown", down);
-      el.addEventListener("mouseup", up);
-      el.addEventListener("mouseleave", up);
-      el.addEventListener("touchstart", down, { passive: false });
-      el.addEventListener("touchend", up, { passive: false });
-      el.addEventListener("touchcancel", up, { passive: false });
-    }
-
-    bindTouch("tLeft",  () => { keys.left = true; },  () => { keys.left = false; });
-    bindTouch("tRight", () => { keys.right = true; }, () => { keys.right = false; });
-    bindTouch("tJump",  () => { keys.jumpPressed = true; keys.jumpHeld = true; }, () => { keys.jumpHeld = false; });
-    bindTouch("tEnter", () => { keys.enterPressed = true; }, null);
-
-    // UI Buttons
-    function togglePause() {
-      if (game.status === "playing") {
-        game.status = "paused";
-        pauseOverlay.classList.remove("hidden");
-        audio.stopBgm();
-        btnPause.textContent = "▶️";
-      } else if (game.status === "paused") {
-        game.status = "playing";
-        pauseOverlay.classList.add("hidden");
-        game.lastTime = performance.now();
-        if (!audio.muted) audio.tick();
-        btnPause.textContent = "⏸️";
-      }
-    }
-
-    document.getElementById("btnStartGame").addEventListener("click", startNewRun);
-    document.getElementById("btnPlayAgain").addEventListener("click", startNewRun);
-    document.getElementById("btnRetryLevel").addEventListener("click", retryCurrentLevel);
-    document.getElementById("btnRetryLevelPause").addEventListener("click", () => {
-      pauseOverlay.classList.add("hidden");
-      btnPause.textContent = "⏸️";
-      retryCurrentLevel();
-    });
-    document.getElementById("btnResume").addEventListener("click", togglePause);
-    btnPause.addEventListener("click", () => {
-      if (game.status === "playing" || game.status === "paused") togglePause();
-    });
-
-    document.getElementById("btnBackLobbyPause").addEventListener("click", () => {
-      game.status = "playing";
-      pauseOverlay.classList.add("hidden");
-      btnPause.textContent = "⏸️";
-      enterScene(0, false);
-    });
-
-    document.getElementById("btnBackLobbyDeath").addEventListener("click", () => {
-      game.hp = game.maxHp;
-      game.status = "playing";
-      deathOverlay.classList.add("hidden");
-      enterScene(0, false);
-    });
-
-    btnMusic.addEventListener("click", () => {
-      const muted = audio.toggleMute();
-      btnMusic.textContent = muted ? "🔇 Muted" : "🔊 Musik";
-      btnMusic.classList.toggle("muted", muted);
-    });
-
-    window.onload = function () {
-      updateHUD();
-      requestAnimationFrame(loop);
-    };
+    })();
   </script>
 </body>
 </html>
