@@ -1111,6 +1111,7 @@
           vy: 0,
           facing: 1,
           onGround: false,
+          isPlayerJump: false,
           coyote: 0,
           jumpBuf: 0,
           invuln: 0,
@@ -1126,14 +1127,18 @@
         const input = {
           left: false,
           right: false,
-          jumpHeld: false,
+          jumpKeySpace: false,
+          jumpKeyW: false,
+          jumpKeyUp: false,
+          jumpBtn: false,
           jumpPressed: false,
           enterPressed: false
         };
 
-        /* =====================================================================
-           5. HELPERS (IPK, TIMER, COLLISION, HUD)
-           ===================================================================== */
+        function isJumpHeld() {
+          return input.jumpKeySpace || input.jumpKeyW || input.jumpKeyUp || input.jumpBtn;
+        }
+
         function rectsOverlap(a, b) {
           return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
         }
@@ -1278,6 +1283,7 @@
           player.vx = 0;
           player.vy = 0;
           player.onGround = false;
+          player.isPlayerJump = false;
           player.invuln = 0;
           player.ridingPlatform = null;
           player.respawnX = player.x;
@@ -1441,27 +1447,35 @@
             player.walkPhase += dt * 14;
           } else {
             player.vx = 0;
-            player.walkPhase += dt * 2;
           }
 
-          // 4. Jump (coyote time + jump buffer)
+          // 4. Jump (coyote time + jump buffer + variable jump height)
           if (player.onGround) player.coyote = 0.1;
           else player.coyote = Math.max(0, player.coyote - dt);
 
-          if (input.jumpPressed) player.jumpBuf = 0.1;
+          if (input.jumpPressed) player.jumpBuf = 0.12;
           else player.jumpBuf = Math.max(0, player.jumpBuf - dt);
 
           if (player.jumpBuf > 0 && player.coyote > 0) {
             player.vy = -590;
             player.onGround = false;
             player.ridingPlatform = null; // clear riding platform on jump
+            player.isPlayerJump = true;
             player.coyote = 0;
             player.jumpBuf = 0;
             audio.sfxJump();
           }
 
-          // Gravity
-          player.vy += 1480 * dt;
+          // Variable jump height gravity (smooth upward braking on release)
+          const GRAVITY = 1480;
+          let effectiveGravity = GRAVITY;
+          if (player.isPlayerJump && player.vy < 0) {
+            effectiveGravity = isJumpHeld() ? GRAVITY : GRAVITY * 3.2;
+          } else {
+            player.isPlayerJump = false;
+            effectiveGravity = GRAVITY * 1.15;
+          }
+          player.vy += effectiveGravity * dt;
           if (player.vy > 760) player.vy = 760;
 
           // 5. Static solid collision (X-axis) — movingPlatforms NEVER included here!
@@ -2290,19 +2304,33 @@
           if (k === "arrowleft" || k === "a") input.left = true;
           if (k === "arrowright" || k === "d") input.right = true;
 
+          const isPlaying = state.mode === "lobby" || state.mode === "level" || state.mode === "wisuda";
+
           if (k === " " || k === "arrowup" || k === "w") {
             e.preventDefault();
-            if (!input.jumpHeld) input.jumpPressed = true;
-            input.jumpHeld = true;
-            if (k === "arrowup" || k === "w") input.enterPressed = true;
+            if (!isPlaying) return;
+            const alreadyHeld =
+              (k === " " && input.jumpKeySpace) ||
+              (k === "w" && input.jumpKeyW) ||
+              (k === "arrowup" && input.jumpKeyUp);
+            if (!e.repeat && !alreadyHeld) {
+              input.jumpPressed = true;
+            }
+            if (k === " ") input.jumpKeySpace = true;
+            if (k === "w") input.jumpKeyW = true;
+            if (k === "arrowup") {
+              input.jumpKeyUp = true;
+              input.enterPressed = true;
+            }
+            if (k === "w") input.enterPressed = true;
           }
 
           if (k === "e" || k === "enter") {
-            input.enterPressed = true;
+            if (isPlaying) input.enterPressed = true;
           }
 
           if (k === "p" || k === "escape") {
-            if (state.mode === "lobby" || state.mode === "level" || state.mode === "wisuda" || state.mode === "paused") {
+            if (isPlaying || state.mode === "paused") {
               togglePause();
             }
           }
@@ -2312,7 +2340,20 @@
           const k = e.key.toLowerCase();
           if (k === "arrowleft" || k === "a") input.left = false;
           if (k === "arrowright" || k === "d") input.right = false;
-          if (k === " " || k === "arrowup" || k === "w") input.jumpHeld = false;
+          if (k === " ") input.jumpKeySpace = false;
+          if (k === "w") input.jumpKeyW = false;
+          if (k === "arrowup") input.jumpKeyUp = false;
+        });
+
+        window.addEventListener("blur", function () {
+          input.left = false;
+          input.right = false;
+          input.jumpKeySpace = false;
+          input.jumpKeyW = false;
+          input.jumpKeyUp = false;
+          input.jumpBtn = false;
+          input.jumpPressed = false;
+          input.enterPressed = false;
         });
 
         function bindControlButton(id, onDown, onUp) {
@@ -2336,7 +2377,14 @@
 
         bindControlButton("btn-left", function () { input.left = true; }, function () { input.left = false; });
         bindControlButton("btn-right", function () { input.right = true; }, function () { input.right = false; });
-        bindControlButton("btn-jump", function () { input.jumpPressed = true; input.jumpHeld = true; }, function () { input.jumpHeld = false; });
+        bindControlButton("btn-jump", function () {
+          const isPlaying = state.mode === "lobby" || state.mode === "level" || state.mode === "wisuda";
+          if (!isPlaying) return;
+          if (!input.jumpBtn) input.jumpPressed = true;
+          input.jumpBtn = true;
+        }, function () {
+          input.jumpBtn = false;
+        });
         bindControlButton("btn-enter", function () { input.enterPressed = true; }, null);
 
         btnPlay.addEventListener("click", startGame);
